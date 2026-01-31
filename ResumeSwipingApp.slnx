@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="resumeswipingapp.client/resumeswipingapp.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ResumeSwipingApp.Server/ResumeSwipingApp.Server.csproj" />
+</Solution>
