@@ -3,11 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="stylesheet" href="default.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>resumeswipingapp.client</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <h1>resumeswipingapp.client</h1>
+    <button id="toss" class="button">Toss</button>
+    <button id="pass" class="button" style="background-color: #33d6ff; color: white;">Pass</button>
+
+    <script>
+    function setupButtons(){
+      const tossButton = document.getElementById("toss");
+      tossButton.addEventListener("click", handleToss);
+      const passButton = document.getElementById("pass");
+      passButton.addEventListener("click", handlePass);
+    }
+    function handleToss() {
+      console.log("Toss button clicked");
+    }
+    function handlePass() {
+      console.log("Pass button clicked");
+    }
+    setupButtons();
+  </script>
   </body>
 </html>
