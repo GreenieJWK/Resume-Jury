@@ -59,8 +59,8 @@ function App() {
                 <button onClick={uploadResume} disabled={!selectedFile} style={{ marginLeft: '0.5rem' }}>
                     Upload
                 </button>
-                <button onClick={() => downloadResume('4af4d2ae-d294-4b75-9057-03009519b506')} style={{ marginLeft: '0.5rem' }}>
-                    Download Test Resume
+                <button onClick={() => downloadRandomResume()} style={{ marginLeft: '0.5rem' }}>
+                    Download Random Resume
                 </button>
                 {selectedFile && <span style={{ marginLeft: '0.5rem' }}>{selectedFile.name}</span>}
                 {uploadStatus && <div>{uploadStatus}</div>}
@@ -125,6 +125,24 @@ function App() {
             const a = document.createElement('a');
             a.href = url;
             a.download = 'resume_downloaded.pdf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    }
+
+    // downloadRandomResume
+    // for testing ONLY
+    // fetch api/resumes/random with GET
+    // then download it
+    async function downloadRandomResume() {
+        const response = await fetch(`api/resumes/random`);
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url
+            a.download = 'resume_random.pdf';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

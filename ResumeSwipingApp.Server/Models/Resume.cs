@@ -1,5 +1,7 @@
 namespace ResumeSwipingApp.Server.Models
 {
+
+    // this determines the shape of resume both as an object here and also in the database
     public class Resume
     {
         public Guid Id { get; set; }
@@ -10,7 +12,7 @@ namespace ResumeSwipingApp.Server.Models
 
         public long Size { get; set; }
 
-        public byte[] Data { get; set; } = Array.Empty<byte>();
+        public byte[] Data { get; set; } = [];
 
         public DateTimeOffset UploadedAt { get; set; }
     }

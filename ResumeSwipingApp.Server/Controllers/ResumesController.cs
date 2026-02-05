@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
 
@@ -61,6 +62,22 @@ namespace ResumeSwipingApp.Server.Controllers
 
             return File(resume.Data, resume.ContentType, resume.FileName);
 
+        }
+
+        // Random
+        // Get a random resume
+        [HttpGet("random")]
+        public async Task<IActionResult> Random(CancellationToken cancellationToken)
+        {
+            // get a random resume from _dbContext.Resumes
+            var resume = await _dbContext.Resumes.OrderBy(r => EF.Functions.Random()).FirstOrDefaultAsync(cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound("No resumes available.");
+            }
+
+            return File(resume.Data, resume.ContentType, resume.FileName);
         }
     }
 }
