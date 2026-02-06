@@ -6,7 +6,16 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     //PLACE SCRIPT CODE AND STUFF HERE
     <React.StrictMode>
 
-        <h1>TEST FROM STATS PAGE</h1>
+        <div id="Banner">
+            
+            <h1 id="BannerAppName">Resume Swipping App</h1>
+
+            <button id="BannerAccountButton">
+                Account
+            </button>
+
+
+        </div>
 
     </React.StrictMode>,
 );

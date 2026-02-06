@@ -1,0 +1,18 @@
+#Banner {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+   
+}
+
+#BannerAppName 
+{
+  
+}
+
+#BannerAccountButton {
+    display: flex;
+    justify-content: flex-end;
+
+    align-items: flex-start;
+}
