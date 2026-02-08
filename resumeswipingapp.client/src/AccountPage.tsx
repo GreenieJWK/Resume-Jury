@@ -1,12 +1,13 @@
-import './AccountPage.css'
+import './Banner.css'
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import Banner from './Banner.tsx'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     //PLACE SCRIPT CODE AND STUFF HERE
     <React.StrictMode>
-
-        <h1>TEST</h1>
+        <Banner />
+        <h1>TEST FROM ACCOUNT PAGE</h1>
 
     </React.StrictMode>,
 );

@@ -1,21 +1,20 @@
-import './UploadResumePage.css'
+import './Banner.css'
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import Banner from './Banner.tsx'
+
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     //PLACE SCRIPT CODE AND STUFF HERE
     <React.StrictMode>
 
-        <div id="Banner">
-            
-            <h1 id="BannerAppName">Resume Swipping App</h1>
+        <Banner/>
 
-            <button id="BannerAccountButton">
-                Account
-            </button>
-
-
-        </div>
-
-    </React.StrictMode>,
+    </React.StrictMode>
+   
 );
+
+
+
+
+
