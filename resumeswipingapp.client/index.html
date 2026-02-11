@@ -9,30 +9,31 @@
     <title>resumeswipingapp.client</title>
   </head>
   <body>
-    <div id="root"></div>
-    <!--<script type="module" src="/src/main.tsx"></script> -->
-    <h1>resumeswipingapp.client</h1>
-    <div class="container" width="100vw">
-      </br>
-      <embed frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" width="80%" height="device-height"/>
-      </br>    
-      <button id="toss" class="button" >Toss</button>
-      <button id="pass" class="button" style="background-color: #33d6ff; color: white;">Pass</button>
-    </div>
-    <script>
-    function setupButtons(){
-      const tossButton = document.getElementById("toss");
-      tossButton.addEventListener("click", handleToss);
-      const passButton = document.getElementById("pass");
-      passButton.addEventListener("click", handlePass);
-    }
-    function handleToss() {
-      console.log("Toss button clicked");
-    }
-    function handlePass() {
-      console.log("Pass button clicked");
-    }
-    setupButtons();
-  </script>
+      <div id="root"></div>
+      <!--<script type="module" src="/src/main.tsx"></script> -->
+      <script type="module" src="/src/JudgeResumePage.js"></script>
+      <h1>resumeswipingapp.client</h1>
+      <div class="container" width="100vw">
+          </br>
+          <embed frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" width="80%" height="device-height" />
+          </br>
+          <button id="toss" class="button">Toss</button>
+          <button id="pass" class="button" style="background-color: #33d6ff; color: white;">Pass</button>
+      </div>
+      <script>
+          function setupButtons() {
+              const tossButton = document.getElementById("toss");
+              tossButton.addEventListener("click", handleToss);
+              const passButton = document.getElementById("pass");
+              passButton.addEventListener("click", handlePass);
+          }
+          function handleToss() {
+              console.log("Toss button clicked");
+          }
+          function handlePass() {
+              console.log("Pass button clicked");
+          }
+          setupButtons();
+      </script>
   </body>
 </html>
