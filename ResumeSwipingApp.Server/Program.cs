@@ -14,7 +14,8 @@ using ResumeSwipingApp.Server.Data;
 //
 // User
 //  Id
-//  email
+//  Email
+//  GoogleSub
 //
 // Resume
 //  Id
@@ -43,7 +44,15 @@ using ResumeSwipingApp.Server.Data;
 //  UserId (foreign key to User)
 //
 // Stored Procedures:
-//
+// Total view of a resume.
+// Total likes of a resume.
+// Total dislikes of a resume.
+// Average viewing duration of a resume.
+// Average viewing distance of a resume.
+// All resumes uploaded by a user.
+// A list of resumes (from one user) with their feedback summary (likes, dislikes, average viewing duration, average viewing distance).
+// A resume that a user has not given feedback on yet.
+//  Note: using Feedback to determine unviewed resumes would mean the user won't be able to give multiple feedback on the same resume.
 //
 // These are scope creeps that we can add in the future if we have time:
 // Industry
