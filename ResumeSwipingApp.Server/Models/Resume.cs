@@ -15,5 +15,11 @@ namespace ResumeSwipingApp.Server.Models
         public byte[] Data { get; set; } = [];
 
         public DateTimeOffset UploadedAt { get; set; }
+
+        public Guid UserId { get; set; }
+
+        public User? User { get; set; }
+
+        public List<Feedback> Feedbacks { get; set; } = new List<Feedback>();
     }
 }

@@ -22,6 +22,39 @@ namespace ResumeSwipingApp.Server.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Feedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("JudgingUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ResumeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("ViewingDistance")
+                        .HasColumnType("float");
+
+                    b.Property<TimeSpan>("ViewingDuration")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JudgingUserId");
+
+                    b.HasIndex("ResumeId");
+
+                    b.ToTable("Feedbacks");
+                });
+
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
                 {
                     b.Property<Guid>("Id")
@@ -48,9 +81,75 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Property<DateTimeOffset>("UploadedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("Resumes");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GoogleSub")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Feedback", b =>
+                {
+                    b.HasOne("ResumeSwipingApp.Server.Models.User", "JudgingUser")
+                        .WithMany("FeedbacksGiven")
+                        .HasForeignKey("JudgingUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ResumeSwipingApp.Server.Models.Resume", "Resume")
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("ResumeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JudgingUser");
+
+                    b.Navigation("Resume");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
+                {
+                    b.HasOne("ResumeSwipingApp.Server.Models.User", "User")
+                        .WithMany("Resumes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
+                {
+                    b.Navigation("Feedbacks");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.User", b =>
+                {
+                    b.Navigation("FeedbacksGiven");
+
+                    b.Navigation("Resumes");
                 });
 #pragma warning restore 612, 618
         }

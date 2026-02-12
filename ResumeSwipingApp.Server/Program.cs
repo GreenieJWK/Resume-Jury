@@ -29,7 +29,7 @@ using ResumeSwipingApp.Server.Data;
 // Feedback
 //  Id
 //  ResumeId (foreign key to Resume)
-//  UserId (foreign key to User)
+//  JudgingUserId (foreign key to User)
 //  IsLiked
 //  ViewingDuration
 //  ViewingDistance
@@ -43,7 +43,7 @@ using ResumeSwipingApp.Server.Data;
 //  Description
 //  UserId (foreign key to User)
 //
-// Stored Procedures:
+// Stored Procedures/Functions that server needs to perform that are not simple CRUD operations:
 // Total view of a resume.
 // Total likes of a resume.
 // Total dislikes of a resume.
@@ -52,6 +52,7 @@ using ResumeSwipingApp.Server.Data;
 // All resumes uploaded by a user.
 // A list of resumes (from one user) with their feedback summary (likes, dislikes, average viewing duration, average viewing distance).
 // A resume that a user has not given feedback on yet.
+// Upload a resume by a user.
 //  Note: using Feedback to determine unviewed resumes would mean the user won't be able to give multiple feedback on the same resume.
 //
 // These are scope creeps that we can add in the future if we have time:
