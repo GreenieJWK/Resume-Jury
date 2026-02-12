@@ -13,14 +13,15 @@
       <!--<script type="module" src="/src/main.tsx"></script> -->
       <script type="module" src="/src/JudgeResumePage.js"></script>
       <h1>resumeswipingapp.client</h1>
-      <div class="container" width="100vw">
+      <div class="container">
+          <embed class="embedcontainer" frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" />
           </br>
-          <embed frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" width="80%" height="device-height" />
-          </br>
-          <button id="toss" class="button">Toss</button>
-          <button id="pass" class="button" style="background-color: #33d6ff; color: white;">Pass</button>
+          <div>
+              <button id="toss" class="tossbutton">Toss</button>
+              <button id="pass" class="passbutton" style="background-color: #33d6ff; color: white;">Pass</button>
+          </div>
       </div>
-      <script>
+          <script>
           function setupButtons() {
               const tossButton = document.getElementById("toss");
               tossButton.addEventListener("click", handleToss);
@@ -34,6 +35,6 @@
               console.log("Pass button clicked");
           }
           setupButtons();
-      </script>
-  </body>
+          </script>
+</body>
 </html>
