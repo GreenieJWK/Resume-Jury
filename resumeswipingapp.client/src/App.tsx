@@ -12,7 +12,7 @@ function App() {
     const [forecasts, setForecasts] = useState<Forecast[]>();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null); // PING ADDED
 
     useEffect(() => {
         populateWeatherData();
@@ -45,7 +45,7 @@ function App() {
         <div>
             <h1 id="tableLabel">Weather forecast</h1>
             <p>This component demonstrates fetching data from the server.</p>
-
+            {/* FILE STUFF PING ADDED BELOW */}
             <div style={{ marginBottom: '1rem' }}>
                 <input
                     ref={fileInputRef}
@@ -111,6 +111,7 @@ function App() {
     // downloadResume
     // for testing ONLY
     // fetch api/resumes/download/{id} with GET
+    /*
     async function downloadResume(id: string) {
         const response = await fetch(`api/resumes/download/${id}`);
         if (response.ok) {
@@ -130,6 +131,7 @@ function App() {
             document.body.removeChild(a);
         }
     }
+    */
 
     // downloadRandomResume
     // for testing ONLY
