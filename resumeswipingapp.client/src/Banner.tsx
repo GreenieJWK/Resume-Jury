@@ -29,7 +29,7 @@ const Banner = () => {
 
 function HandleHomeButton()
 {
-    window.location.href = 'https://localhost:57847/src/UploadResumePage.html';
+    window.location.href = 'https://localhost:57847/index.html';
 }
 
 function HandleAccountButton() {
