@@ -1,0 +1,83 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Data;
+using ResumeSwipingApp.Server.Models;
+
+namespace ResumeSwipingApp.Server.Controllers
+{
+    [ApiController]
+    [Route("api/resumes")]
+    public class ResumesController(AppDbContext dbContext) : ControllerBase
+    {
+        private readonly AppDbContext _dbContext = dbContext;
+
+        // Upload resume
+        // check if a file isn't a null
+        // copy file into memory
+        // prepare the additional data needed to fit the resume file into database
+        // put into database
+        // save the change in database
+        [HttpPost("upload")]
+        public async Task<IActionResult> Upload([FromForm] IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file is null || file.Length == 0)
+            {
+                return BadRequest("A file is required.");
+            }
+
+            await using var memoryStream = new MemoryStream();
+            await file.CopyToAsync(memoryStream, cancellationToken);
+
+            var entity = new Resume
+            {
+                Id = Guid.NewGuid(),
+                FileName = file.FileName,
+                ContentType = string.IsNullOrWhiteSpace(file.ContentType)
+                    ? "application/octet-stream"
+                    : file.ContentType,
+                Size = file.Length,
+                Data = memoryStream.ToArray(),
+                UploadedAt = DateTimeOffset.UtcNow
+            };
+
+            _dbContext.Resumes.Add(entity);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { entity.Id });
+        }
+
+        // Download
+        // Use the given ID to retrieve relevant data of the resume
+        // Return it
+        [HttpGet("download/{id}")]
+        public async Task<IActionResult> Download(string id, CancellationToken cancellationToken)
+        {
+            var resume_guid = new Guid(id);
+            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound();
+            }
+
+            return File(resume.Data, resume.ContentType, resume.FileName);
+
+        }
+
+        // Random
+        // Get a random resume
+        [HttpGet("random")]
+        public async Task<IActionResult> Random(CancellationToken cancellationToken)
+        {
+            // get a random resume from _dbContext.Resumes
+            var resume = await _dbContext.Resumes.OrderBy(r => EF.Functions.Random()).FirstOrDefaultAsync(cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound("No resumes available.");
+            }
+
+            return File(resume.Data, resume.ContentType, resume.FileName);
+        }
+    }
+}

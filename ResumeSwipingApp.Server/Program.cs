@@ -1,3 +1,66 @@
+using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Data;
+
+// Server Design:
+// There will be two sections: client-facing and database-facing.
+// Client-facing:
+// Theese are the features the server need to perform for the client:
+// 
+//
+// Database Design:
+// These are what the server needs to perform its tasks:
+//
+// Entities:
+//
+// User
+//  Id
+//  Email
+//  GoogleSub
+//
+// Resume
+//  Id
+//  FileName
+//  ContentType
+//  Size
+//  Data
+//  UploadedAt
+//  UserId (foreign key to User)
+//  
+// Feedback
+//  Id
+//  ResumeId (foreign key to Resume)
+//  JudgingUserId (foreign key to User)
+//  IsLiked
+//  ViewingDuration
+//  ViewingDistance
+//  CreatedAt
+//  
+// LoginToken
+//  Id
+//  Value
+//  CreatedAt
+//  ExpiresAt
+//  Description
+//  UserId (foreign key to User)
+//
+// Stored Procedures/Functions that server needs to perform that are not simple CRUD operations:
+// Total view of a resume.
+// Total likes of a resume.
+// Total dislikes of a resume.
+// Average viewing duration of a resume.
+// Average viewing distance of a resume.
+// All resumes uploaded by a user.
+// A list of resumes (from one user) with their feedback summary (likes, dislikes, average viewing duration, average viewing distance).
+// A resume that a user has not given feedback on yet.
+// Upload a resume by a user.
+//  Note: using Feedback to determine unviewed resumes would mean the user won't be able to give multiple feedback on the same resume.
+//
+// These are scope creeps that we can add in the future if we have time:
+// Industry
+// JobRole
+// JobLevel
+// PointOfInterest
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +68,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Configure DbContext with SQL Server
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
