@@ -1,0 +1,40 @@
+#Banner {
+    display: flex;
+    justify-content: center;
+}
+
+#BannerAppName {
+    padding: 10px;
+    margin: 10px;
+}
+
+#LeftBannerButtons {
+    position: fixed;
+    top: 0;
+    left: 0;
+    margin: 25px;
+}
+
+#BannerHomeButton {
+    padding: 10px;
+    margin: 10px;
+}
+
+#RightBannerButtons {
+    display: flex;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    right: 0;
+    margin: 25px;
+}
+
+#BannerAccountButton {
+    padding: 10px;
+    margin: 10px;
+}
+
+#BannerResumesButton {
+    padding: 10px;
+    margin: 10px;
+}

@@ -12,13 +12,12 @@
     <div id="root"></div>
     <!--<script type="module" src="/src/main.tsx"></script> -->
     <h1>resumeswipingapp.client</h1>
-    <div class="container">
-      <embed class="embedcontainer" frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px"/>
-        </br>
-      <div>
-          <button id="toss" class="tossbutton">Toss</button>
-          <button id="pass" class="passbutton" style="background-color: #33d6ff; color: white;">Pass</button>
-      </div>
+    <div class="container" width="100vw">
+      </br>
+      <embed frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" width="80%" height="device-height"/>
+      </br>    
+      <button id="toss" class="button" >Toss</button>
+      <button id="pass" class="button" style="background-color: #33d6ff; color: white;">Pass</button>
     </div>
     <script>
     function setupButtons(){
