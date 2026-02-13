@@ -34,7 +34,7 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Property<bool>("IsLiked")
                         .HasColumnType("bit");
 
-                    b.Property<Guid>("JudgingUserId")
+                    b.Property<Guid?>("JudgingUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ResumeId")
@@ -115,8 +115,7 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.HasOne("ResumeSwipingApp.Server.Models.User", "JudgingUser")
                         .WithMany("FeedbacksGiven")
                         .HasForeignKey("JudgingUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("ResumeSwipingApp.Server.Models.Resume", "Resume")
                         .WithMany("Feedbacks")
