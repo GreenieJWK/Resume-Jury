@@ -8,7 +8,7 @@ namespace ResumeSwipingApp.Server.Models
 
         public Resume? Resume { get; set; }
 
-        public Guid JudgingUserId { get; set; }
+        public Guid? JudgingUserId { get; set; }
 
         public User? JudgingUser { get; set; }
 

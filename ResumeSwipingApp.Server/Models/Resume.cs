@@ -1,7 +1,5 @@
 namespace ResumeSwipingApp.Server.Models
 {
-
-    // this determines the shape of resume both as an object here and also in the database
     public class Resume
     {
         public Guid Id { get; set; }

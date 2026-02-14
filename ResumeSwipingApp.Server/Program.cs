@@ -70,8 +70,11 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Configure DbContext with SQL Server
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.AddInterceptors(new DeleteUserInterceptor()); // This will null the JudgingUserId of any Feedback given by a user when that user is deleted.
+});
 
 var app = builder.Build();
 

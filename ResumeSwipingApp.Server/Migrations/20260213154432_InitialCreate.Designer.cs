@@ -12,8 +12,8 @@ using ResumeSwipingApp.Server.Data;
 namespace ResumeSwipingApp.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260212004314_AddResumeUserRelationshipFK")]
-    partial class AddResumeUserRelationshipFK
+    [Migration("20260213154432_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,39 @@ namespace ResumeSwipingApp.Server.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Feedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("JudgingUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ResumeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("ViewingDistance")
+                        .HasColumnType("float");
+
+                    b.Property<TimeSpan>("ViewingDuration")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JudgingUserId");
+
+                    b.HasIndex("ResumeId");
+
+                    b.ToTable("Feedbacks");
+                });
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
                 {
@@ -80,6 +113,24 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Feedback", b =>
+                {
+                    b.HasOne("ResumeSwipingApp.Server.Models.User", "JudgingUser")
+                        .WithMany("FeedbacksGiven")
+                        .HasForeignKey("JudgingUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ResumeSwipingApp.Server.Models.Resume", "Resume")
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("ResumeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JudgingUser");
+
+                    b.Navigation("Resume");
+                });
+
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
                 {
                     b.HasOne("ResumeSwipingApp.Server.Models.User", "User")
@@ -91,8 +142,15 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
+                {
+                    b.Navigation("Feedbacks");
+                });
+
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.User", b =>
                 {
+                    b.Navigation("FeedbacksGiven");
+
                     b.Navigation("Resumes");
                 });
 #pragma warning restore 612, 618

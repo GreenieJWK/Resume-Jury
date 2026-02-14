@@ -24,7 +24,8 @@ namespace ResumeSwipingApp.Server.Data
                 builder.HasOne(x => x.User)
                     .WithMany(x => x.Resumes)
                     .HasForeignKey(x => x.UserId)
-                    .IsRequired();
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Feedback>(builder =>
@@ -32,12 +33,14 @@ namespace ResumeSwipingApp.Server.Data
                 builder.HasOne(x => x.Resume)
                     .WithMany(x => x.Feedbacks)
                     .HasForeignKey(x => x.ResumeId)
-                    .IsRequired();
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 builder.HasOne(x => x.JudgingUser)
                     .WithMany(x => x.FeedbacksGiven)
                     .HasForeignKey(x => x.JudgingUserId)
-                    .IsRequired();
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.NoAction); // nulling is handled by DeleteUserInterceptor
             });
         }
     }
