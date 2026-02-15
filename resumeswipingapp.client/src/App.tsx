@@ -111,7 +111,7 @@ function App() {
     // downloadResume
     // for testing ONLY
     // fetch api/resumes/download/{id} with GET
-    /*
+    
     async function downloadResume(id: string) {
         const response = await fetch(`api/resumes/download/${id}`);
         if (response.ok) {
@@ -131,7 +131,7 @@ function App() {
             document.body.removeChild(a);
         }
     }
-    */
+    
 
     // downloadRandomResume
     // for testing ONLY
