@@ -28,10 +28,50 @@
               const passButton = document.getElementById("pass");
               passButton.addEventListener("click", handlePass);
           }
-          function handleToss() {
+
+          async function handleToss() {
+              //needs string resumeID (later), string userID (later), bool opinion, string viewStart, string viewEnd, double viewDistance
+              var currentDate = new Date();
+              var timeStart = currentDate.toISOString();
+              console.log("start date is " + currentDate);
+              currentDate.setDate(currentDate.getDate() + 1);
+              var timeEnd = currentDate.toISOString();
+              console.log("end date is " + currentDate);
+
+              const response = await fetch('api/feedback/submit', {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                      //ResumeID: "resID placeholder",
+                      Opinion: true,
+                      ViewStart: timeStart,
+                      ViewEnd: timeEnd,
+                      ViewDistance: 3.5,
+                  }),
+              })
+                  .then((res) => {
+                      if (res.status === 400) {
+                          console.log(res.text());
+                      }
+                  });
               console.log("Toss button clicked");
           }
-          function handlePass() {
+
+
+          async function handlePass() {
+              // pass button being used to test GET request for Feedback data
+              const response = await fetch('api/feedback/getTest')
+                  .then(function (response) {
+                      console.log(response.json());
+                  })
+                  .catch(error => {
+                      console.log(res.text());
+                      console.error(error);
+                  });
+
+
               console.log("Pass button clicked");
           }
           setupButtons();

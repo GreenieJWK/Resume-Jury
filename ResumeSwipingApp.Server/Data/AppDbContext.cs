@@ -41,6 +41,10 @@ namespace ResumeSwipingApp.Server.Data
                     .HasForeignKey(x => x.JudgingUserId)
                     .IsRequired(false)
                     .OnDelete(DeleteBehavior.NoAction); // nulling is handled by DeleteUserInterceptor
+
+                // added this to convert the TimeSpan to something the DB accepts
+                builder.Property(x => x.ViewingDuration)
+                    .HasConversion<long>();
             });
         }
     }
