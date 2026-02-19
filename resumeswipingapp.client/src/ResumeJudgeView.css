@@ -1,0 +1,45 @@
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 95vw;
+    height: 90vh;
+    background-color: #93d929;
+    justify-content: center;
+}
+
+
+.button {
+    border: none;
+    height: 50px;
+    width: 150px;
+    position: absolute;
+    bottom: 10px;
+    color: white;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#pass {
+    background-color: #33d6ff;
+    left: 60%;
+}
+
+#toss {
+    background-color: red;
+    right: 60%;
+}
+
+.pdfViewer {
+    grid-column: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    width: 80vw;
+    height: 80vh;
+}

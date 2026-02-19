@@ -10,31 +10,7 @@
   </head>
   <body>
       <div id="root"></div>
-      <!--<script type="module" src="/src/main.tsx"></script> -->
-      <script type="module" src="/src/JudgeResumePage.js"></script>
-      <h1>resumeswipingapp.client</h1>
-      <div class="container">
-          <embed class="embedcontainer" frameBorder="0" src="Resume.pdf" type="application/pdf" margin-left="20px" />
-          </br>
-          <div>
-              <button id="toss" class="tossbutton">Toss</button>
-              <button id="pass" class="passbutton" style="background-color: #33d6ff; color: white;">Pass</button>
-          </div>
-      </div>
-          <script>
-          function setupButtons() {
-              const tossButton = document.getElementById("toss");
-              tossButton.addEventListener("click", handleToss);
-              const passButton = document.getElementById("pass");
-              passButton.addEventListener("click", handlePass);
-          }
-          function handleToss() {
-              console.log("Toss button clicked");
-          }
-          function handlePass() {
-              console.log("Pass button clicked");
-          }
-          setupButtons();
-          </script>
-</body>
+      <script type="module" src="/src/ResumeJudgeWrapper.js"></script>
+   
+  </body>
 </html>

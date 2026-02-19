@@ -32,7 +32,6 @@ namespace ResumeSwipingApp.Server.Data
 
             // Bulk update feedbacks from those users
             await dbContext.Set<Feedback>()
-                .Where(f => deletedUsers.Contains(f.JudgingUserId ?? Guid.Empty))
                 .ExecuteUpdateAsync(s => s.SetProperty(f => f.JudgingUserId, (Guid?)null), cancellationToken);
 
             return result;
