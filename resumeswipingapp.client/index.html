@@ -10,7 +10,7 @@
   </head>
   <body>
       <div id="root"></div>
-      <!--<script type="module" src="/src/main.tsx"></script> -->
+      <!--<script type="module" src="/src/main.tsx"></script>-->
       <script type="module" src="/src/JudgeResumePage.js"></script>
       <h1>resumeswipingapp.client</h1>
       <div class="container">
@@ -34,7 +34,7 @@
               var currentDate = new Date();
               var timeStart = currentDate.toISOString();
               console.log("start date is " + currentDate);
-              currentDate.setDate(currentDate.getDate() + 1);
+              currentDate.setSeconds(currentDate.getSeconds() + 10);
               var timeEnd = currentDate.toISOString();
               console.log("end date is " + currentDate);
 
@@ -62,7 +62,7 @@
 
           async function handlePass() {
               // pass button being used to test GET request for Feedback data
-              const response = await fetch('api/feedback/getTest')
+              const response = await fetch('api/feedback/getTest/')
                   .then(function (response) {
                       console.log(response.json());
                   })

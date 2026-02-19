@@ -14,7 +14,7 @@ namespace ResumeSwipingApp.Server.Models
 
         public DateTimeOffset UploadedAt { get; set; }
 
-        public Guid UserId { get; set; }
+        public Guid? UserId { get; set; }
 
         public User? User { get; set; }
 

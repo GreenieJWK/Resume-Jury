@@ -27,7 +27,8 @@ namespace ResumeSwipingApp.Server.Controllers
 
             await using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream, cancellationToken);
-
+            var user = await _dbContext.Users
+                .SingleAsync(cancellationToken);
             var entity = new Resume
             {
                 Id = Guid.NewGuid(),
@@ -37,7 +38,8 @@ namespace ResumeSwipingApp.Server.Controllers
                     : file.ContentType,
                 Size = file.Length,
                 Data = memoryStream.ToArray(),
-                UploadedAt = DateTimeOffset.UtcNow
+                UploadedAt = DateTimeOffset.UtcNow,
+                UserId = user.Id
             };
 
             _dbContext.Resumes.Add(entity);

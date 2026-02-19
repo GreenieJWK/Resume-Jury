@@ -38,10 +38,18 @@ namespace ResumeSwipingApp.Server.Controllers
             // get TimeSpan for the viewing duration, using the ViewStart and ViewEnd timestamps sent
             TimeSpan viewDuration = data.ViewEnd - data.ViewStart;
 
+            //var user = new User { Id = Guid.Empty };
+            //_dbContext.Users.Add(user);
+            //await _dbContext.SaveChangesAsync(cancellationToken);
+            var user = await _dbContext.Users
+                .SingleAsync(cancellationToken);
+            var resume = await _dbContext.Resumes
+                .SingleAsync(cancellationToken);
+
             var entity = new Feedback
             {
                 Id = Guid.NewGuid(),
-                //ResumeId = new Guid(data.ResumeID),
+                ResumeId = resume.Id,
                 IsLiked = data.Opinion,
                 ViewingDuration = viewDuration,
                 ViewingDistance = data.ViewDistance,
@@ -56,13 +64,14 @@ namespace ResumeSwipingApp.Server.Controllers
         }
 
         // temporary api route for testing grabbing the Feedback from the database
-        [HttpPost("getTest/")]
+        [HttpGet("getTest/")]
         public async Task<IActionResult> GetTest(CancellationToken cancellationToken)
         {
             
             var feedback = await _dbContext.Feedbacks
                 .SingleAsync(cancellationToken);
             var result = JsonSerializer.Serialize(feedback);
+            Console.WriteLine(result);
             return Ok(result);
         }
     }

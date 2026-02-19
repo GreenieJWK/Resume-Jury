@@ -52,7 +52,7 @@ namespace ResumeSwipingApp.Server.Migrations
 
                     b.HasIndex("ResumeId");
 
-                    b.ToTable("Feedbacks");
+                    b.ToTable("Feedbacks", (string)null);
                 });
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
@@ -88,7 +88,7 @@ namespace ResumeSwipingApp.Server.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Resumes");
+                    b.ToTable("Resumes", (string)null);
                 });
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.User", b =>
@@ -107,7 +107,7 @@ namespace ResumeSwipingApp.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Feedback", b =>
