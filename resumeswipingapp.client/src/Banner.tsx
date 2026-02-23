@@ -1,4 +1,4 @@
-
+import {Link} from 'react-router-dom'
 
 const Banner = () => {
 
@@ -7,33 +7,34 @@ const Banner = () => {
 
             <h1 id="BannerAppName">Resume Swipping App</h1>
 
+
+           
+
             <div id="LeftBannerButtons">
-                <button id="BannerHomeButton" onClick={HandleHomeButton}>
-                    Home
-                </button>
+                <nav>
+                    <Link className="Button" id="BannerHomeButton" to="/">Home</Link>
+                </nav>
             </div>
 
             <div id="RightBannerButtons">
-                <button id="BannerAccountButton" onClick={HandleAccountButton}>
-                    Account
-                </button>
+                <nav>
+                    <Link className="Button" id="BannerAccountButton" to="/Account">Account</Link>
+                </nav>
 
-                <button id="BannerResumesButton" onClick={HandleMyResumesButton}>
-                    My Resumes
-                </button>
+                <nav>
+                    <Link className="Button" id="BannerResumesButton" to="/MyResumes">MyResumes</Link>
+                </nav>
             </div>
 
         </div>
     )
 }
 
-function HandleHomeButton()
-{
-    window.location.href = 'https://localhost:57847/index.html';
-}
+
 
 function HandleAccountButton() {
     window.location.href = 'https://localhost:57847/src/AccountPage.html';
+    
 }
 
 function HandleMyResumesButton() {
