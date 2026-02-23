@@ -31,7 +31,7 @@ function FileManagement() {
         // throw it at api/resumes/upload
         // if the upload is successful, show the id of the uploaded resume and clear the selected file
         // else, show an error message
-async function uploadResume() {
+    async function uploadResume() {
 
 
         if (!selectedFile) {
@@ -42,44 +42,48 @@ async function uploadResume() {
         setUploadStatus('Uploading...');
         const formData = new FormData();
         formData.append('file', selectedFile);
+        try {
+            const response = await fetch('/api/resumes/upload', {
+                method: 'POST',
+                body: formData
+            });
 
-        const response = await fetch('api/resumes/upload', {
-            method: 'POST',
-            body: formData
-        });
-
-        if (response.ok) {
-            const result = await response.json();
-            setUploadStatus(`Uploaded. Id: ${result.id}`);
-            setSelectedFile(null);
-        } else {
-            setUploadStatus('Upload failed.');
+            if (response.ok) {
+                const result = await response.json();
+                setUploadStatus(`Uploaded. Id: ${result.id}`);
+                setSelectedFile(null);
+            }
         }
+        catch (e) {
+            console.log("Error:" + e);
+            setUploadStatus("Error" + e);
+        }
+        
     }
 
     // downloadResume
     // for testing ONLY
     // fetch api/resumes/download/{id} with GET
 
-    async function downloadResume(id: string) {
-        const response = await fetch(`api/resumes/download/${id}`);
-        if (response.ok) {
-            // the return is a File type
-            // we want to download it
-            // get the blob
-            // put the blob in a url and into a link
-            // click it
-            // delete the link
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'resume_downloaded.pdf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    }
+    //async function downloadResume(id: string) {
+    //    const response = await fetch(`api/resumes/download/${id}`);
+    //    if (response.ok) {
+    //        // the return is a File type
+    //        // we want to download it
+    //        // get the blob
+    //        // put the blob in a url and into a link
+    //        // click it
+    //        // delete the link
+    //        const blob = await response.blob();
+    //        const url = window.URL.createObjectURL(blob);
+    //        const a = document.createElement('a');
+    //        a.href = url;
+    //        a.download = 'resume_downloaded.pdf';
+    //        document.body.appendChild(a);
+    //        a.click();
+    //        document.body.removeChild(a);
+    //    }
+    //}
 
 
     // downloadRandomResume
@@ -106,19 +110,19 @@ async function uploadResume() {
     // for testing ONLY
     // fetch api/resumes/random with GET
     // then download it
-    async function DownloadRandomResume() {
-        const response = await fetch(`api/resumes/random`);
-        if (response.ok) {
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url
-            a.download = 'resume_random.pdf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    }
+    //async function DownloadRandomResume() {
+    //    const response = await fetch(`api/resumes/random`);
+    //    if (response.ok) {
+    //        const blob = await response.blob();
+    //        const url = window.URL.createObjectURL(blob);
+    //        const a = document.createElement('a');
+    //        a.href = url
+    //        a.download = 'resume_random.pdf';
+    //        document.body.appendChild(a);
+    //        a.click();
+    //        document.body.removeChild(a);
+    //    }
+    //}
 
 
 

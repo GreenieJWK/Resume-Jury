@@ -25,6 +25,14 @@ namespace ResumeSwipingApp.Server.Controllers
                 return BadRequest("A file is required.");
             }
 
+                    //UNCOMMENT TO CREATE NEW USER IN DB
+            //var user = new User { Id = Guid.Empty};
+            //_dbContext.Users.Add(user);
+            //await _dbContext.SaveChangesAsync(cancellationToken);
+
+            //COMMENT OUT WHEN CREATING NEW USER, UNCOMMENT TO GET USER
+            var user = await _dbContext.Users.SingleAsync(cancellationToken);
+
             await using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream, cancellationToken);
 
@@ -37,6 +45,7 @@ namespace ResumeSwipingApp.Server.Controllers
                     : file.ContentType,
                 Size = file.Length,
                 Data = memoryStream.ToArray(),
+                UserId = user.Id,
                 UploadedAt = DateTimeOffset.UtcNow
             };
 
@@ -69,24 +78,26 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpGet("random")]
         public async Task<IActionResult> Random(CancellationToken cancellationToken)
         {
-            // get a random resume from _dbContext.Resumes
-            //var resume = await _dbContext.Resumes.OrderBy(r => EF.Functions.Random()).FirstOrDefaultAsync(cancellationToken);
-
-            //if (resume is null)
-            //{
-            //    return NotFound("No resumes available.");
-            //}
-
-            //return File(resume.Data, resume.ContentType, resume.FileName);
-            var resume = Directory.GetFiles("./resumes");
+            //get a random resume from _dbContext.Resumes
+           var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstOrDefaultAsync();
 
             if (resume is null)
             {
                 return NotFound("No resumes available.");
             }
-            int selectedFile = new Random().Next(0, resume.Length);
-            byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
-            return File(buffer, "application/pdf");
+
+            return File(resume.Data, resume.ContentType, resume.FileName);
+
+            //var resume = Directory.GetFiles("./resumes");
+
+            //if (resume is null)
+            //{
+            //    return NotFound("No resumes available.");
+            //}
+            //int selectedFile = new Random().Next(0, resume.Length);
+            //byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
+            //return File(buffer, "application/pdf");
+
         }
     }
 }

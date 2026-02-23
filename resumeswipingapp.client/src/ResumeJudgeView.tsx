@@ -29,7 +29,7 @@ const ResumeJudgeView = () => {
 // fetch api/resumes/random with GET
 // then download it
 async function downloadResume() {
-    const response = await fetch(`api/resumes/random`);
+    const response = await fetch(`/api/resumes/random`);
     try {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);

@@ -34,7 +34,7 @@ namespace ResumeSwipingApp.Server.Migrations
                     Size = table.Column<long>(type: "bigint", nullable: false),
                     Data = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
                     UploadedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
