@@ -31,14 +31,4 @@ const Banner = () => {
 }
 
 
-
-function HandleAccountButton() {
-    window.location.href = 'https://localhost:57847/src/AccountPage.html';
-    
-}
-
-function HandleMyResumesButton() {
-    window.location.href = 'https://localhost:57847/src/ShowUploadedResumes.html';
-}
-
 export default Banner

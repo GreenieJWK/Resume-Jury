@@ -6,6 +6,7 @@ const AccountView = () => {
         <>
             <Banner />
             <h1>TEST FROM ACCOUNT PAGE</h1>
+
         </>
     );
 }
