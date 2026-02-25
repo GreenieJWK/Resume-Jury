@@ -3,13 +3,14 @@ import './ResumeJudgeView.css';
 
 import ResumeJudgeView from './ResumeJudgeView.tsx';
 import React from 'react';
-import Banner from './Banner.tsx';
+//import Banner from './Banner.tsx';
+import * as Navbar from './components/Navbar.tsx';
 
 function App() {
     return (
 
             <>
-                <Banner />
+                <Navbar.default />
                 <ResumeJudgeView />
             </>
     );
