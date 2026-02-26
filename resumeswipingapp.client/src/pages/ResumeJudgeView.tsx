@@ -40,10 +40,50 @@ async function downloadResume() {
         console.error(err)
     }
 }
-function handleToss() {
+
+
+async function handleToss() {
+
+    const timeViewed = 90;
+    const response = await fetch('api/feedback/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            //ResumeID: "resID placeholder",
+            Opinion: false,
+            ViewDuration: timeViewed,
+            ViewDistance: 2.5,
+        }),
+    })
+        .then((res) => {
+            if (res.status === 400) {
+                console.log(res.text());
+            }
+        });
     console.log("Toss button clicked");
 }
-function handlePass() {
+async function handlePass() {
+    
+    const timeViewed = 90;
+    const response = await fetch('api/feedback/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            //ResumeID: "resID placeholder",
+            Opinion: true,
+            ViewDuration: timeViewed,
+            ViewDistance: 2.5,
+        }),
+    })
+        .then((res) => {
+            if (res.status === 400) {
+                console.log(res.text());
+            }
+        });
     console.log("Pass button clicked");
 }
 
