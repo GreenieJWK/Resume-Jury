@@ -1,19 +1,17 @@
 import './Banner.css'
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import Banner from './Banner.tsx'
 
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-    //PLACE SCRIPT CODE AND STUFF HERE
-    <React.StrictMode>
 
-        <Banner/>
 
-    </React.StrictMode>
-   
-);
+const UploadResumePage = () => {
+    return (
+        <p>TEST FROM UPLOAD RESUME PAGE</p>
+        
 
+    );
+}
+
+export default UploadResumePage;
 
 
 
