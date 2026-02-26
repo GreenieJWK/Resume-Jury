@@ -6,6 +6,8 @@ namespace ResumeSwipingApp.Server.Models
 
         public string FileName { get; set; } = string.Empty;
 
+        public string FriendlyName { get; set; } = string.Empty;
+
         public string ContentType { get; set; } = "application/octet-stream";
 
         public long Size { get; set; }
@@ -18,6 +20,6 @@ namespace ResumeSwipingApp.Server.Models
 
         public User? User { get; set; }
 
-        public List<Feedback> Feedbacks { get; set; } = new List<Feedback>();
+        public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
     }
 }

@@ -28,6 +28,12 @@ namespace ResumeSwipingApp.Server.Controllers
             await using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream, cancellationToken);
 
+            //var user = new User { Id = Guid.Empty };
+            //_dbContext.Users.Add(user);
+            //await _dbContext.SaveChangesAsync(cancellationToken);
+            var user = await _dbContext.Users
+                .FirstAsync(cancellationToken);
+
             var entity = new Resume
             {
                 Id = Guid.NewGuid(),
@@ -37,7 +43,8 @@ namespace ResumeSwipingApp.Server.Controllers
                     : file.ContentType,
                 Size = file.Length,
                 Data = memoryStream.ToArray(),
-                UploadedAt = DateTimeOffset.UtcNow
+                UploadedAt = DateTimeOffset.UtcNow,
+                UserId = user.Id
             };
 
             _dbContext.Resumes.Add(entity);
@@ -69,6 +76,7 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpGet("random")]
         public async Task<IActionResult> Random(CancellationToken cancellationToken)
         {
+            // this does work
             // get a random resume from _dbContext.Resumes
             //var resume = await _dbContext.Resumes.OrderBy(r => EF.Functions.Random()).FirstOrDefaultAsync(cancellationToken);
 
