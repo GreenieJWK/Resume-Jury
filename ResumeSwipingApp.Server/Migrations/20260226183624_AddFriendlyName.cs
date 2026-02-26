@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ResumeSwipingApp.Server.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class AddFriendlyName : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,6 +30,7 @@ namespace ResumeSwipingApp.Server.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     FileName = table.Column<string>(type: "nvarchar(260)", maxLength: 260, nullable: false),
+                    FriendlyName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ContentType = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Size = table.Column<long>(type: "bigint", nullable: false),
                     Data = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
@@ -55,7 +56,7 @@ namespace ResumeSwipingApp.Server.Migrations
                     ResumeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     JudgingUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     IsLiked = table.Column<bool>(type: "bit", nullable: false),
-                    ViewingDuration = table.Column<TimeSpan>(type: "time", nullable: false),
+                    ViewingDuration = table.Column<int>(type: "int", nullable: false),
                     ViewingDistance = table.Column<double>(type: "float", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
                 },
