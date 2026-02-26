@@ -1,4 +1,4 @@
-export interface ResumeStats {
+export default interface ResumeStats {
     resumeId: string;
     fileName: string;
     friendlyName: string;
