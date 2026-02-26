@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.4671869">
+﻿<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.4671869">
   <PropertyGroup>
     <StartupCommand>npm run dev</StartupCommand>
     <JavaScriptTestRoot>src\</JavaScriptTestRoot>
@@ -12,7 +12,6 @@
     <Folder Include="src\context\" />
     <Folder Include="src\hooks\" />
     <Folder Include="src\utils\" />
-    <Folder Include="src\types\" />
     <Folder Include="src\services\" />
   </ItemGroup>
 </Project>
