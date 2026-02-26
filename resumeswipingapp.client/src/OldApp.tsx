@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import './App.css';
+import './OldApp.css';
 
 interface Forecast {
     date: string;

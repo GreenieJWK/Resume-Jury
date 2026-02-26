@@ -1,0 +1,145 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Data;
+using ResumeSwipingApp.Server.Models;
+using System.Text.Json;
+using System.Threading;
+
+namespace ResumeSwipingApp.Server.Controllers
+{
+    [ApiController]
+    [Route("api/stats")]
+    public class StatController(AppDbContext dbContext) : ControllerBase
+    {
+        private readonly AppDbContext _dbContext = dbContext;
+
+        // DTO class for holding the calculated statistics of a single Resume
+        public class StatDto
+        {
+            public required Guid ResumeID { get; set; }
+            public int ViewTotal { get; set; } = 0;
+            public int LikeTotal { get; set; } = 0;
+            public int DislikeTotal { get; set; } = 0;
+            public int TimeAverage { get; set; } = 0;
+            public double DistanceAverage { get; set; } = 0;
+        }
+
+        // make a list of these to do the all resumes with feedback summary
+        public class ResumeSummaryDto
+        {
+            public Guid Id { get; set; }
+            public string FileName { get; set; }
+            public DateTimeOffset UploadedAt { get; set; }
+            public string FriendlyName { get; set; }
+            public StatDto Stats { get; set; }
+        }
+
+        
+
+        // This controller holds functions and API calls that server needs to perform that are not simple CRUD operations:
+
+        // Total views of a resume.
+        // Total likes of a resume.
+        // Total dislikes of a resume.
+        // Average viewing duration of a resume.
+        // Average viewing distance of a resume.
+
+        // All resumes uploaded by a user.
+        // A list of resumes (from one user) with their feedback summary (likes, dislikes, average viewing duration, average viewing distance).
+        // A resume that a user has not given feedback on yet.
+
+        // function that collects the total views, likes, dislikes, and average viewing duration and distance for a resume
+        // and returns it as a StatDto object
+        public async Task<StatDto> GetResumeStats(Guid resumeId)
+        {
+            StatDto resumeStats = new StatDto { ResumeID = resumeId };
+            int likeCount = 0;
+            int dislikeCount = 0;
+            int timeTotal = 0;
+            double distanceTotal = 0;
+
+            var resume = _dbContext.Resumes.Where(r => r.Id.Equals(resumeId)).Include(resume => resume.Feedbacks).SingleOrDefault();
+
+            if (resume is null)
+            {
+                Console.WriteLine("Resume does not exist");
+            }
+            else
+            {
+                foreach(var f in resume.Feedbacks)
+                {
+                    if (f.IsLiked == true) { likeCount++;}
+                    else { dislikeCount++;}
+                    timeTotal = timeTotal + f.ViewingDuration;
+                    distanceTotal = distanceTotal + f.ViewingDistance;
+                }
+                resumeStats.ResumeID = resumeId;
+                resumeStats.ViewTotal = likeCount + dislikeCount;
+                resumeStats.LikeTotal = likeCount;
+                resumeStats.DislikeTotal = dislikeCount;
+                resumeStats.TimeAverage = timeTotal/resumeStats.ViewTotal;
+                resumeStats.DistanceAverage = distanceTotal/resumeStats.ViewTotal;
+            }
+
+            return resumeStats;
+        }
+
+
+        [HttpGet("getTest/")]
+        public async Task<IActionResult> GetTest(CancellationToken cancellationToken)
+        {
+            StatDto stats = await GetResumeStats(Guid.Parse("47d32694-abd3-457b-a742-06168aec01c1")); 
+            var result = JsonSerializer.Serialize(stats);
+            Console.WriteLine(result);
+            return Ok(result);
+        }
+
+        // does not currently work
+        [HttpGet("getAllResumes/{uid}")]
+        public async Task<IActionResult> GetAllResumes(string uid, CancellationToken cancellationToken)
+        {
+            Console.WriteLine("hello?");
+            var res = Guid.TryParse(uid, out var resumeId);
+            if (res == false)
+            {
+                return BadRequest();
+            }
+            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(uid)).ToListAsync();
+            var result = JsonSerializer.Serialize(resumes);
+            Console.WriteLine("result is \n" + result);
+            return resumes == null ? NotFound() : Ok(result);
+        }
+
+        // does not currently work
+        [HttpGet("getAllResumeStats/{uid}")]
+        public async Task<IActionResult> GetAllResumeStats(Guid uid, CancellationToken cancellationToken)
+        {
+            // get list of resumes
+            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(uid)).ToList();
+
+            if(resumes == null)
+            {
+                Console.WriteLine("resume doesnt exist");
+                return NotFound();
+            }
+
+            List<ResumeSummaryDto> allResumeStats = new List<ResumeSummaryDto>();
+
+            foreach (var resume in resumes)
+            {
+                StatDto stats = await GetResumeStats(resume.Id);
+                allResumeStats.Add(new ResumeSummaryDto { 
+                    Id = resume.Id,
+                    FileName = resume.FileName,
+                    UploadedAt = resume.UploadedAt,
+                    FriendlyName = resume.FriendlyName,
+                    Stats = stats });
+            }
+
+            var result = JsonSerializer.Serialize(allResumeStats);
+            return Ok(result);
+        }
+
+
+    }
+}

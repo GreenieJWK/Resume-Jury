@@ -43,8 +43,8 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Property<double>("ViewingDistance")
                         .HasColumnType("float");
 
-                    b.Property<TimeSpan>("ViewingDuration")
-                        .HasColumnType("time");
+                    b.Property<int>("ViewingDuration")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
