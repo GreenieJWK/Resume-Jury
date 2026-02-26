@@ -8,7 +8,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     //PLACE SCRIPT CODE AND STUFF HERE
     <React.StrictMode>
 
-        <Banner/>
 
     </React.StrictMode>
    

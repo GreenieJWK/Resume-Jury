@@ -1,17 +1,20 @@
-import './Banner.css';
-import './ResumeJudgeView.css';
+//import './Banner.css';
+//import './ResumeJudgeView.css';
 
-import ResumeJudgeView from './ResumeJudgeView.tsx';
+//import ResumeJudgeView from './pages/ResumeJudgeView.tsx';
 import React from 'react';
 //import Banner from './Banner.tsx';
-import * as Navbar from './components/Navbar.tsx';
+import Navbar from './components/Navbar';
+import { Outlet } from 'react-router-dom';
 
 function App() {
     return (
 
             <>
-                <Navbar.default />
-                <ResumeJudgeView />
+                <Navbar/>
+                <div className="container mt-4">
+                <Outlet />
+               </div>
             </>
     );
 }
