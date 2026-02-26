@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import LoginModal from './LoginModal';
+
+const Navbar = () => {
+    const [showLogin, setShowLogin] = useState(false);
+    const [collapsed, setCollapsed] = useState(true);
+
+    return (
+        <>
+            <nav className="navbar navbar-expand-lg navbar-light px-3">
+                <div className="container-fluid">
+                    <span className="navbar-brand">
+                        Resume Swiping App
+                    </span>
+                    <button
+                        className="navbar-toggler"
+                        type="button"
+                        aria-controls="navbarNav"
+                        aria-expanded={!collapsed}
+                        aria-label="Toggle navigation"
+                        onClick={() => setCollapsed(!collapsed)}
+                    >
+                        <span className="navbar-toggler-icon"></span>
+                    </button>
+                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
+                        <ul className="navbar-nav ms-auto d-flex flex-lg-row flex-column gap-3">
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/">Home</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/account">Account</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/resumes">Resumes</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link className="nav-link" to="/">Upload</Link>
+                            </li>
+                            <li className="nav-item">
+                                <a
+                                    className="nav-link"
+                                    href="#"
+                                    onClick={e => {
+                                        e.preventDefault();
+                                        setShowLogin(true);
+                                    }}
+                                >
+                                    Login
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+            <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
+        </>
+    );
+};
+
+export default Navbar;

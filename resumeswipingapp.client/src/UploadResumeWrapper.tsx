@@ -6,7 +6,6 @@ import UploadResumePage from './UploadResumePage.tsx';
 const UploadedResumes = () => {
     return (
         <>
-            <Banner />
             <FileManagement />
             <UploadResumePage />
 
