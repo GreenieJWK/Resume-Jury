@@ -2,6 +2,7 @@
 // Uses the resume id to request the resume from api/resumes/download/{id}
 // Display the PDF in browser's built in PDF viewer.
 // Provides a button to display the PDF in a new tab.
+
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../utils/api';
 import type ResumePDF from '../types/resume-pdf';
