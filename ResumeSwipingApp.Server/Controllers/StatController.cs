@@ -24,7 +24,7 @@ namespace ResumeSwipingApp.Server.Controllers
             public double DistanceAverage { get; set; } = 0;
         }
 
-        // make a list of these to do the all resumes with feedback summary
+        // a list of these to hold all resumes with feedback summary
         public class ResumeSummaryDto
         {
             public Guid Id { get; set; }
@@ -36,7 +36,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
         
 
-        // This controller holds functions and API calls that server needs to perform that are not simple CRUD operations:
+        // This controller is to hold functions and API calls that server needs to perform that are not simple CRUD operations:
 
         // Total views of a resume.
         // Total likes of a resume.
@@ -84,7 +84,7 @@ namespace ResumeSwipingApp.Server.Controllers
             return resumeStats;
         }
 
-
+        // don't use this lol
         [HttpGet("getTest/")]
         public async Task<IActionResult> GetTest(CancellationToken cancellationToken)
         {
@@ -94,32 +94,38 @@ namespace ResumeSwipingApp.Server.Controllers
             return Ok(result);
         }
 
-        // does not currently work
+        // gets all resumes from a user
         [HttpGet("getAllResumes/{uid}")]
         public async Task<IActionResult> GetAllResumes(string uid, CancellationToken cancellationToken)
         {
             Console.WriteLine("hello?");
-            var res = Guid.TryParse(uid, out var resumeId);
+            var res = Guid.TryParse(uid, out var userId);
             if (res == false)
             {
                 return BadRequest();
             }
-            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(uid)).ToListAsync();
+            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(userId)).ToListAsync();
             var result = JsonSerializer.Serialize(resumes);
             Console.WriteLine("result is \n" + result);
             return resumes == null ? NotFound() : Ok(result);
         }
 
-        // does not currently work
+
+        // gets all resumes from a user along with their stats
         [HttpGet("getAllResumeStats/{uid}")]
-        public async Task<IActionResult> GetAllResumeStats(Guid uid, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAllResumeStats(string uid, CancellationToken cancellationToken)
         {
+            var res = Guid.TryParse(uid, out var userId);
+            if (res == false)
+            {
+                return BadRequest();
+            }
             // get list of resumes
-            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(uid)).ToList();
+            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(userId)).ToList();
 
             if(resumes == null)
             {
-                Console.WriteLine("resume doesnt exist");
+                Console.WriteLine("no resumes exist");
                 return NotFound();
             }
 
