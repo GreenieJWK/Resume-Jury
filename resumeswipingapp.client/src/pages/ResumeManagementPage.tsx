@@ -63,6 +63,11 @@ const ResumeManagementPage: React.FC = () => {
     setLoading(false);
   }, []);
 
+  const handleDeleteResume = (id: string) => {
+    // Remove the deleted resume from the state
+    setResumes((prevResumes) => prevResumes.filter((resume) => resume.id !== id));
+  };
+
   if (loading) {
     return <div>Loading...</div>;
   }
@@ -77,7 +82,7 @@ const ResumeManagementPage: React.FC = () => {
       <div className="row g-2">
         {resumes.map((resume) => (
           <div className="col-12 col-md-6" key={resume.id}>
-            <ResumeDetail {...resume} />
+            <ResumeDetail {...resume} onDelete={handleDeleteResume} />
           </div>
         ))}
       </div>

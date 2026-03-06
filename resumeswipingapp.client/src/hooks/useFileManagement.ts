@@ -23,6 +23,19 @@ export function useFileManagement() {
         }
     };
 
+    const uploadMultipleResumes = async (files: File[]) => {
+        setUploadStatus(`Uploading ${files.length} file(s)...`);
+
+        const results = await Promise.allSettled(
+            files.map((file) => ResumeManagementService.uploadResume(file))
+        );
+
+        const successCount = results.filter(r => r.status === 'fulfilled').length;
+        const failCount = results.length - successCount;
+
+        setUploadStatus(`Done. Success: ${successCount}, Failed: ${failCount}`);
+    };
+
     const downloadResume = async (id: string) => {
         try {
             const blob = await ResumeManagementService.downloadResume(id);
@@ -71,6 +84,7 @@ export function useFileManagement() {
         uploadResume,
         downloadResume,
         downloadRandomResume,
-        openResumeInNewTab
+        openResumeInNewTab,
+        uploadMultipleResumes
     };
 }

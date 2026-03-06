@@ -25,7 +25,7 @@ namespace ResumeSwipingApp.Server.Controllers
                 return BadRequest("A file is required.");
             }
 
-                    //UNCOMMENT TO CREATE NEW USER IN DB
+            //UNCOMMENT TO CREATE NEW USER IN DB
             //var user = new User { Id = Guid.Empty};
             //_dbContext.Users.Add(user);
             //await _dbContext.SaveChangesAsync(cancellationToken);
@@ -79,7 +79,7 @@ namespace ResumeSwipingApp.Server.Controllers
         public async Task<IActionResult> Random(CancellationToken cancellationToken)
         {
             //get a random resume from _dbContext.Resumes
-           var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstOrDefaultAsync();
+            var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstOrDefaultAsync();
 
             if (resume is null)
             {
@@ -99,5 +99,43 @@ namespace ResumeSwipingApp.Server.Controllers
             //return File(buffer, "application/pdf");
 
         }
+
+        // Update friendly name
+        [HttpPatch("{id}/friendly-name")]
+        public async Task<IActionResult> UpdateFriendlyName(string id, [FromBody] UpdateFriendlyNameRequest request, CancellationToken cancellationToken)
+        {
+            var resume_guid = new Guid(id);
+            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound();
+            }
+
+            resume.FriendlyName = request.FriendlyName;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok();
+        }
+
+        // Delete resume
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
+        {
+            var resume_guid = new Guid(id);
+            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound();
+            }
+
+            _dbContext.Resumes.Remove(resume);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
+        }
     }
+
+    public record UpdateFriendlyNameRequest(string? FriendlyName);
 }
