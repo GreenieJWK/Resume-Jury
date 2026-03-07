@@ -43,8 +43,8 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Property<double>("ViewingDistance")
                         .HasColumnType("float");
 
-                    b.Property<TimeSpan>("ViewingDuration")
-                        .HasColumnType("time");
+                    b.Property<int>("ViewingDuration")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -74,6 +74,10 @@ namespace ResumeSwipingApp.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("FriendlyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");

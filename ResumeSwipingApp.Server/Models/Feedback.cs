@@ -14,7 +14,7 @@ namespace ResumeSwipingApp.Server.Models
 
         public bool IsLiked { get; set; }
 
-        public TimeSpan ViewingDuration { get; set; }
+        public int ViewingDuration { get; set; }
 
         public double ViewingDistance { get; set; }
 

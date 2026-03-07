@@ -12,8 +12,8 @@ using ResumeSwipingApp.Server.Data;
 namespace ResumeSwipingApp.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260213154432_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260226183624_AddFriendlyName")]
+    partial class AddFriendlyName
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -46,8 +46,8 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.Property<double>("ViewingDistance")
                         .HasColumnType("float");
 
-                    b.Property<TimeSpan>("ViewingDuration")
-                        .HasColumnType("time");
+                    b.Property<int>("ViewingDuration")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -77,6 +77,10 @@ namespace ResumeSwipingApp.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("FriendlyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
