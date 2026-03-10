@@ -79,7 +79,7 @@ namespace ResumeSwipingApp.Server.Controllers
         public async Task<IActionResult> Random(CancellationToken cancellationToken)
         {
             //get a random resume from _dbContext.Resumes
-           var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstOrDefaultAsync();
+           var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstAsync();
 
             if (resume is null)
             {
