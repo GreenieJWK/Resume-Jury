@@ -79,15 +79,17 @@ namespace ResumeSwipingApp.Server.Controllers
         public async Task<IActionResult> Random(CancellationToken cancellationToken)
         {
             //get a random resume from _dbContext.Resumes
-            var resume = await _dbContext.Resumes.OrderBy(r => Guid.NewGuid()).FirstOrDefaultAsync();
+            var resume = await _dbContext.Resumes
+        .OrderBy(r => Guid.NewGuid())
+        .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
+        .FirstOrDefaultAsync(cancellationToken);
 
             if (resume is null)
             {
                 return NotFound("No resumes available.");
             }
 
-            return File(resume.Data, resume.ContentType, resume.FileName);
-
+            return Ok(resume);  // Returns JSON: { "id": "..." }
             //var resume = Directory.GetFiles("./resumes");
 
             //if (resume is null)
