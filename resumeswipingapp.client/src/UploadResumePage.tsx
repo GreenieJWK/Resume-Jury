@@ -1,17 +1,26 @@
 import React from 'react';
-import { useState } from 'react';
+import './UploadResumePage.css';
 import UploadModal from './UploadModal';
-
+import { useState, useCallback } from 'react';
 
 
 
 const UploadResumePage = () => {
     const [showUpload, setShowUpload] = useState(false);
+    const [inputedResume, setInputedResume] = useState<string | null>(null);
 
+
+    const handleSentResume = useCallback((resume: string) => {
+
+
+        setInputedResume(resume);
+        setShowUpload(false);
+    }, []);
+    
     return (
 
         <>
-            <UploadModal isOpen={showUpload} onClose={() => setShowUpload(false)}>
+            <UploadModal sentResume={handleSentResume}  isOpen={showUpload} onClose={() => setShowUpload(false)}>
 
             </UploadModal>
 
@@ -27,6 +36,10 @@ const UploadResumePage = () => {
                     Upload
                 </a>
             </li>
+
+            <div id="uploadedResume">
+                {inputedResume && <embed id="pdfView" className="pdfViewer" src={inputedResume} type="application/pdf" />}
+            </div>
             
         </>
 
