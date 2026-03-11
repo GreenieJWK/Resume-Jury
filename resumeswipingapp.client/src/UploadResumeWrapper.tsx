@@ -1,13 +1,13 @@
-
 import FileManagement from './FileManagement.tsx';
 import UploadResumePage from './UploadResumePage.tsx';
 
 const UploadedResumes = () => {
+
     return (
         <>
             <FileManagement />
-            <UploadResumePage />
-
+            <UploadResumePage/>
+           
         </>
     );
 }
