@@ -3,17 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
-    // DTO class for recieving the data to create a feedback entry.
-    // using this instead of linking it as a complete Feedback model due to
-    // javascript not having an equivalent data type for TimeSpan.
-    // TODO: add UserID as a member of this class when user logins are integrated
+    // DTO class for receiving the data to create a feedback entry.
     public class FeedbackDto
     {
-        //public string ResumeID { get; set; }
+        public Guid ResumeId { get; set; }
         public bool Opinion { get; set; }
         public int ViewDuration { get; set; }
         public double ViewDistance { get; set; }
@@ -32,29 +28,37 @@ namespace ResumeSwipingApp.Server.Controllers
         // TODO: add UserID to the Feedback creation when user logins are integrated
         //       add ResumeID after finding out if that's test-able in this version of the project
         [HttpPost("submit/")]
-        public async Task<IActionResult> Submit([FromBody]FeedbackDto data, CancellationToken cancellationToken)
+        public async Task<IActionResult> Submit([FromBody] FeedbackDto data, CancellationToken cancellationToken)
         {
-            // get TimeSpan for the viewing duration, using the ViewStart and ViewEnd timestamps sent
-
-            //var user = new User { Id = Guid.Empty };
-            //_dbContext.Users.Add(user);
-            //await _dbContext.SaveChangesAsync(cancellationToken);
             var user = await _dbContext.Users
-                .FirstAsync(cancellationToken);
-            var resume = await _dbContext.Resumes
-                .FirstAsync(cancellationToken);
+                .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+            if (user is null)
+            {
+                return Problem(
+                    detail: "Test user was not found. Ensure DevDataSeeder runs in Development.",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
+
+            var resumeExists = await _dbContext.Resumes
+                .AnyAsync(r => r.Id == data.ResumeId, cancellationToken);
+
+            if (!resumeExists)
+            {
+                return BadRequest("Invalid resume id.");
+            }
 
             var entity = new Feedback
             {
                 Id = Guid.NewGuid(),
-                ResumeId = resume.Id,
+                ResumeId = data.ResumeId,
+                JudgingUserId = user.Id,
                 IsLiked = data.Opinion,
                 ViewingDuration = data.ViewDuration,
                 ViewingDistance = data.ViewDistance,
                 CreatedAt = DateTimeOffset.UtcNow
             };
 
-            Console.WriteLine(JsonSerializer.Serialize(entity));
             _dbContext.Feedbacks.Add(entity);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -65,13 +69,12 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpGet("getTest/")]
         public async Task<IActionResult> GetTest(CancellationToken cancellationToken)
         {
-            
             var feedback = await _dbContext.Feedbacks
                 .FirstAsync(cancellationToken);
+
             var result = JsonSerializer.Serialize(feedback);
             Console.WriteLine(result);
             return Ok(result);
         }
     }
-
 }

@@ -1,90 +1,123 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import ResumeManagementService from '../services/ResumeManagementService';
 
+// This hook provides functionality for managing file uploads and downloads.
+type UploadSingleResult = {
+    id: string;
+};
+
+// This type represents the result of a batch upload operation, including counts of total, successful, and failed uploads.
+type UploadBatchResult = {
+    total: number;
+    successCount: number;
+    failCount: number;
+};
+
+// The useFileManagement hook encapsulates state and functions related to file selection, uploading, and downloading resumes.
 export function useFileManagement() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isBusy, setIsBusy] = useState(false);
+    const [lastError, setLastError] = useState<string | null>(null);
 
-    const selectFile = (file: File | null) => setSelectedFile(file);
+    const selectFile = (file: File | null) => {
+        setSelectedFile(file);
+    };
 
-    const uploadResume = async () => {
+    const uploadSelectedResume = async (): Promise<UploadSingleResult> => {
         if (!selectedFile) {
-            setUploadStatus('Select a file first.');
-            return;
+            throw new Error('No file selected.');
         }
-        setUploadStatus('Uploading...');
+
+        setIsBusy(true);
+        setLastError(null);
+
         try {
             const result = await ResumeManagementService.uploadResume(selectedFile);
-            setUploadStatus(`Uploaded. Id: ${result.id}`);
             setSelectedFile(null);
-        } catch {
-            setUploadStatus('Upload failed.');
+            return { id: result.id };
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Upload failed.';
+            setLastError(message);
+            throw error;
+        } finally {
+            setIsBusy(false);
         }
     };
 
-    const uploadMultipleResumes = async (files: File[]) => {
-        setUploadStatus(`Uploading ${files.length} file(s)...`);
+    const uploadMultipleResumes = async (files: File[]): Promise<UploadBatchResult> => {
+        if (files.length === 0) {
+            return { total: 0, successCount: 0, failCount: 0 };
+        }
 
-        const results = await Promise.allSettled(
-            files.map((file) => ResumeManagementService.uploadResume(file))
-        );
+        setIsBusy(true);
+        setLastError(null);
 
-        const successCount = results.filter(r => r.status === 'fulfilled').length;
-        const failCount = results.length - successCount;
-
-        setUploadStatus(`Done. Success: ${successCount}, Failed: ${failCount}`);
-    };
-
-    const downloadResume = async (id: string) => {
         try {
-            const blob = await ResumeManagementService.downloadResume(id);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'resume_downloaded.pdf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        } catch {
-            // Optionally handle error
+            const results = await Promise.allSettled(
+                files.map((file) => ResumeManagementService.uploadResume(file))
+            );
+
+            const successCount = results.filter((r) => r.status === 'fulfilled').length;
+            const failCount = results.length - successCount;
+
+            return {
+                total: results.length,
+                successCount,
+                failCount
+            };
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Batch upload failed.';
+            setLastError(message);
+            throw error;
+        } finally {
+            setIsBusy(false);
         }
     };
 
-    const downloadRandomResume = async () => {
-        try {
-            const blob = await ResumeManagementService.downloadRandomResume();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'resume_random.pdf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        } catch {
-            // Optionally handle error
-        }
+    const getResumeBlob = async (id: string): Promise<Blob> => {
+        return ResumeManagementService.downloadResume(id);
     };
 
-    const openResumeInNewTab = async (id: string) => {
+    const getRandomResume = async (): Promise<{ id: string; blob: Blob }> => {
+        return ResumeManagementService.downloadRandomResume();
+    };
+
+    const openResumeInNewTab = async (id: string): Promise<void> => {
+        setLastError(null);
+
+        // Open immediately from user gesture context.
+        const openedWindow = window.open('', '_blank', 'noopener,noreferrer');
+        if (!openedWindow) {
+            const message = 'Popup blocked. Allow popups for this site and try again.';
+            setLastError(message);
+            throw new Error(message);
+        }
+
         try {
-            const blob = await ResumeManagementService.downloadResume(id);
-            const url = window.URL.createObjectURL(blob);
-            window.open(url, '_blank');
-        } catch {
-            // Optionally handle error
+            const blob = await getResumeBlob(id);
+            const objectUrl = URL.createObjectURL(blob);
+
+            openedWindow.location.href = objectUrl;
+
+            // Cleanup after tab has had time to load.
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+        } catch (error) {
+            openedWindow.close();
+            const message = error instanceof Error ? error.message : 'Failed to open resume.';
+            setLastError(message);
+            throw error;
         }
     };
 
     return {
-        fileInputRef,
         selectedFile,
-        uploadStatus,
+        isBusy,
+        lastError,
         selectFile,
-        uploadResume,
-        downloadResume,
-        downloadRandomResume,
-        openResumeInNewTab,
-        uploadMultipleResumes
+        uploadSelectedResume,
+        uploadMultipleResumes,
+        getResumeBlob,
+        getRandomResume,
+        openResumeInNewTab
     };
 }

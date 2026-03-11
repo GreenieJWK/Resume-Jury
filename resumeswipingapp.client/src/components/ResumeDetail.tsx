@@ -28,7 +28,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleViewResume = () => {
-        openResumeInNewTab(id);
+        void openResumeInNewTab(id);
     };
 
     const handleEditClick = () => {

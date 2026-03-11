@@ -2,9 +2,17 @@ import type ResumeStats from "../types/resume-stats";
 import type { ResumeSummaryDto } from "../types/resume-summary-dto";
 import { authenticatedFetch } from "../utils/api";
 
+// Specific error type for the "no resumes available" case.
+export class NoResumeAvailableError extends Error {
+    constructor(message = "No resumes available.") {
+        super(message);
+        this.name = "NoResumeAvailableError";
+    }
+}
+
 class ResumeManagementService {
     static async fetchAllResumeStats(): Promise<ResumeStats[]> {
-        const summaries = await authenticatedFetch<ResumeSummaryDto[]>(`api/stats`);
+        const summaries = await authenticatedFetch<ResumeSummaryDto[]>(`/api/stats`);
 
         return summaries.map((s) => ({
             id: s.id,
@@ -30,7 +38,7 @@ class ResumeManagementService {
     static async uploadResume(file: File): Promise<any> {
         const formData = new FormData();
         formData.append('file', file);
-        const response = await fetch('api/resumes/upload', {
+        const response = await fetch('/api/resumes/upload', {
             method: 'POST',
             body: formData
         });
@@ -39,7 +47,7 @@ class ResumeManagementService {
     }
 
     static async downloadResume(id: string): Promise<Blob> {
-        const response = await fetch(`api/resumes/download/${id}`);
+        const response = await fetch(`/api/resumes/download/${id}`);
         if (!response.ok) throw new Error('Download failed');
         const blob = await response.blob();
         return blob;
@@ -47,7 +55,13 @@ class ResumeManagementService {
 
     static async downloadRandomResume(): Promise<{ id: string; blob: Blob }> {
         // Get random resume ID from metadata endpoint.
-        const metadataResponse = await fetch(`api/resumes/random`);
+        const metadataResponse = await fetch(`/api/resumes/random`);
+
+        // 404 means there are currently no resumes to judge.
+        if (metadataResponse.status === 404) {
+            throw new NoResumeAvailableError("No resumes available.");
+        }
+
         if (!metadataResponse.ok) throw new Error('Failed to get random resume');
         const { id } = await metadataResponse.json();
 

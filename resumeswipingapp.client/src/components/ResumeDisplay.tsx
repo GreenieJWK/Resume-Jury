@@ -3,9 +3,7 @@
 // Display the PDF in browser's built in PDF viewer.
 // Provides a button to display the PDF in a new tab.
 
-import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../utils/api';
-import type ResumePDF from '../types/resume-pdf';
+import React, { useEffect, useState } from 'react';
 
 interface ResumeDisplayProps {
     resumeId: string;
@@ -13,39 +11,71 @@ interface ResumeDisplayProps {
 
 async function downloadResume(resumeId: string): Promise<string | undefined> {
     try {
-        const response = await apiFetch(`api/resumes/download/${resumeId}`);
-        if (response.ok) {
-            //const blob = await response.blob();
-            const data: ResumePDF = await response.json();
-            return URL.createObjectURL(blob);
-        } else {
+        const response = await fetch(`/api/resumes/download/${resumeId}`);
+
+        if (!response.ok) {
             console.error('Failed to download resume:', response.statusText);
             return undefined;
         }
+
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
     } catch (error) {
         console.error('Error downloading resume:', error);
         return undefined;
     }
 }
 
-const ResumeDisplay = () => {
-    const [resumeURL, setResumeURL] = useState<string | undefined>(undefined);
+const ResumeDisplay: React.FC<ResumeDisplayProps> = ({ resumeId }) => {
+    const [resumeUrl, setResumeUrl] = useState<string | undefined>(undefined);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     useEffect(() => {
+        let isMounted = true;
+        let objectUrlToCleanup: string | undefined;
+
         const getResume = async () => {
-            const url = await downloadResume()
-            if (url) setResumeURL(url)
-        }
-        getResume()
+            setIsLoading(true);
+
+            const url = await downloadResume(resumeId);
+
+            if (!isMounted) {
+                if (url) URL.revokeObjectURL(url);
+                return;
+            }
+
+            objectUrlToCleanup = url;
+            setResumeUrl(url);
+            setIsLoading(false);
+        };
+
+        void getResume();
+
         return () => {
-            if (resumeURL) URL.revokeObjectURL(resumeURL)
-        }
-    }, [])
+            isMounted = false;
+            if (objectUrlToCleanup) {
+                URL.revokeObjectURL(objectUrlToCleanup);
+            }
+        };
+    }, [resumeId]);
+
     return (
         <div className="container">
-            {resumeURL ? (<embed id="pdfView" className="pdfViewer" src={resumeURL} type="application/pdf" />) : (<p>Loading</p>)}
-        </div >
-    )
-}
+            {isLoading ? (
+                <p>Loading...</p>
+            ) : resumeUrl ? (
+                <embed
+                    id="pdfView"
+                    className="pdfViewer"
+                    src={resumeUrl}
+                    type="application/pdf"
+                    style={{ width: '100%', height: '100%' }}
+                />
+            ) : (
+                <p>Unable to display resume.</p>
+            )}
+        </div>
+    );
+};
 
 export default ResumeDisplay;

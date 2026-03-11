@@ -31,7 +31,18 @@ namespace ResumeSwipingApp.Server.Controllers
             //await _dbContext.SaveChangesAsync(cancellationToken);
 
             //COMMENT OUT WHEN CREATING NEW USER, UNCOMMENT TO GET USER
-            var user = await _dbContext.Users.SingleAsync(cancellationToken);
+            //var user = await _dbContext.Users.SingleAsync(cancellationToken);
+
+            // USING SEED USER FOR TESTING
+            var user = await _dbContext.Users
+                .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+            if (user is null)
+            {
+                return Problem(
+                    detail: "Shared development user was not found. Ensure DevDataSeeder runs in Development.",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
 
             await using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream, cancellationToken);
@@ -61,8 +72,12 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpGet("download/{id}")]
         public async Task<IActionResult> Download(string id, CancellationToken cancellationToken)
         {
-            var resume_guid = new Guid(id);
-            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+            if (!Guid.TryParse(id, out var resumeGuid))
+            {
+                return BadRequest("Invalid resume id.");
+            }
+
+            var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
 
             if (resume is null)
             {
@@ -70,7 +85,6 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             return File(resume.Data, resume.ContentType, resume.FileName);
-
         }
 
         // Random
@@ -80,9 +94,9 @@ namespace ResumeSwipingApp.Server.Controllers
         {
             //get a random resume from _dbContext.Resumes
             var resume = await _dbContext.Resumes
-        .OrderBy(r => Guid.NewGuid())
-        .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
-        .FirstOrDefaultAsync(cancellationToken);
+                .OrderBy(r => Guid.NewGuid())
+                .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (resume is null)
             {
@@ -99,22 +113,25 @@ namespace ResumeSwipingApp.Server.Controllers
             //int selectedFile = new Random().Next(0, resume.Length);
             //byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
             //return File(buffer, "application/pdf");
-
         }
 
         // Update friendly name
         [HttpPatch("{id}/friendly-name")]
         public async Task<IActionResult> UpdateFriendlyName(string id, [FromBody] UpdateFriendlyNameRequest request, CancellationToken cancellationToken)
         {
-            var resume_guid = new Guid(id);
-            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+            if (!Guid.TryParse(id, out var resumeGuid))
+            {
+                return BadRequest("Invalid resume id.");
+            }
+
+            var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
 
             if (resume is null)
             {
                 return NotFound();
             }
 
-            resume.FriendlyName = request.FriendlyName;
+            resume.FriendlyName = request.FriendlyName ?? string.Empty;
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Ok();
@@ -124,8 +141,12 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
         {
-            var resume_guid = new Guid(id);
-            var resume = await _dbContext.Resumes.FindAsync([resume_guid], cancellationToken);
+            if (!Guid.TryParse(id, out var resumeGuid))
+            {
+                return BadRequest("Invalid resume id.");
+            }
+
+            var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
 
             if (resume is null)
             {

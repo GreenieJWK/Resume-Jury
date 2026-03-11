@@ -1,56 +1,103 @@
-//import '../styles/ResumeJudgeView.css';
-import React, { useState, useEffect } from 'react';
-
+import React, { useEffect, useRef } from 'react';
+import { useResumeJudge } from '../hooks/useResumeJudge';
 
 const ResumeJudgeView = () => {
-    const [resumeURL, setResumeURL] = useState<string | undefined>(undefined);
+    const {
+        resumeId,
+        resumeUrl,
+        isBusy,
+        lastError,
+        isQueueEmpty,
+        loadNextResume,
+        submitFeedback,
+    } = useResumeJudge();
+
+    const viewStartedAtRef = useRef<number>(Date.now());
 
     useEffect(() => {
-        const getResume = async () => {
-            const url = await downloadResume();
-            if (url) setResumeURL(url);
-        };
-        getResume();
-        return () => {
-            if (resumeURL) URL.revokeObjectURL(resumeURL);
-        };
-    }, []);
+        void loadNextResume();
+    }, [loadNextResume]);
+
+    useEffect(() => {
+        if (resumeId) {
+            viewStartedAtRef.current = Date.now();
+        }
+    }, [resumeId]);
+
+    const handleJudge = async (opinion: boolean) => {
+        if (!resumeId) return;
+
+        const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
+
+        await submitFeedback({
+            resumeId,
+            opinion,
+            viewDuration: viewDurationSeconds,
+            viewDistance: 2.5,
+        });
+
+        await loadNextResume();
+    };
+
+    const handleDownload = () => {
+        if (!resumeUrl) return;
+        const a = document.createElement('a');
+        a.href = resumeUrl;
+        a.download = `resume-${resumeId ?? 'unknown'}.pdf`;
+        a.click();
+    };
 
     return (
         <div className="container py-4">
-            <div className="row justify-content-center mb-4">
                 <div className="col-12 col-md-10 col-lg-8">
-                    {resumeURL ? (
-                        <div className="ratio ratio-4x3 border rounded shadow-sm">
-                            <embed
-                                id="pdfView"
-                                src={resumeURL}
-                                type="application/pdf"
-                                style={{ width: '100%', height: '100%' }}
-                            />
+                    {resumeUrl ? (
+                        <>
+                            <div className="ratio ratio-4x3 border rounded shadow-sm">
+                                <iframe
+                                    id="pdfView"
+                                    src={resumeUrl}
+                                    title="Resume PDF"
+                                    style={{ width: '100%', height: '100%', border: 'none' }}
+                                />
+                            </div>
+                        </>
+                    ) : isBusy ? (
+                        <div className="text-center py-5">
+                            <div className="spinner-border text-primary mb-3" role="status" />
+                            <p>Loading resume...</p>
+                        </div>
+                    ) : isQueueEmpty ? (
+                        <div className="alert alert-info text-center py-4 mb-0">
+                            <h5 className="mb-2">No resumes to review</h5>
+                            <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
+                            <button className="btn btn-outline-primary" onClick={() => void loadNextResume()}>
+                                Check again
+                            </button>
                         </div>
                     ) : (
                         <div className="text-center py-5">
-                            <div className="spinner-border text-primary mb-3" role="status" />
-                            <p>Loading...</p>
+                            <p>No resume loaded.</p>
                         </div>
                     )}
-                </div>
             </div>
+
+            {lastError && (
+                <div className="row justify-content-center mb-3">
+                    <div className="col-12 col-md-10 col-lg-8">
+                        <div className="alert alert-warning mb-0">{lastError}</div>
+                    </div>
+                </div>
+            )}
+
             <div className="row justify-content-center">
                 <div className="col-auto">
-                    <button
-                        id="toss"
-                        className="btn btn-danger me-3"
-                        onClick={handleToss}
-                    >
+                    <button id="toss" className="btn btn-danger mx-3" onClick={() => void handleJudge(false)} disabled={isBusy || !resumeId}>
                         Toss
                     </button>
-                    <button
-                        id="pass"
-                        className="btn btn-success"
-                        onClick={handlePass}
-                    >
+                    <button className="btn btn-sm btn-outline-secondary mx-3" onClick={handleDownload}>
+                        Download PDF
+                    </button>
+                    <button id="pass" className="btn btn-success mx-3" onClick={() => void handleJudge(true)} disabled={isBusy || !resumeId}>
                         Pass
                     </button>
                 </div>
@@ -58,67 +105,5 @@ const ResumeJudgeView = () => {
         </div>
     );
 };
-
-// downloadRandomResume
-// for testing ONLY
-// fetch api/resumes/random with GET
-// then download it
-async function downloadResume() {
-    const response = await fetch(`api/resumes/random`);
-    try {
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        return url;
-    }
-    catch(err) {
-        console.error(err)
-    }
-}
-
-
-async function handleToss() {
-
-    const timeViewed = 90;
-    const response = await fetch('api/feedback/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            //ResumeID: "resID placeholder",
-            Opinion: false,
-            ViewDuration: timeViewed,
-            ViewDistance: 2.5,
-        }),
-    })
-        .then((res) => {
-            if (res.status === 400) {
-                console.log(res.text());
-            }
-        });
-    console.log("Toss button clicked");
-}
-async function handlePass() {
-    
-    const timeViewed = 90;
-    const response = await fetch('api/feedback/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            //ResumeID: "resID placeholder",
-            Opinion: true,
-            ViewDuration: timeViewed,
-            ViewDistance: 2.5,
-        }),
-    })
-        .then((res) => {
-            if (res.status === 400) {
-                console.log(res.text());
-            }
-        });
-    console.log("Pass button clicked");
-}
 
 export default ResumeJudgeView;
