@@ -1,5 +1,5 @@
 
-import FileManagement from './FileManagement.tsx';
+import FileManagement from './Components/FileManagement.tsx';
 import UploadResumePage from './UploadResumePage.tsx';
 
 const UploadedResumes = () => {

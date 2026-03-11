@@ -4,10 +4,10 @@ const UploadResumePage = () => {
 
 
 
-    </React.StrictMode>
-   
+    <>
+    </>   
 );
-
+}
 export default UploadResumePage;
 
 
