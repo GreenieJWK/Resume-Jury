@@ -36,7 +36,7 @@
 
 .pdfViewer {
     grid-column: 2;
-    display: flex;
+    display: inherit;
     justify-content: center;
     align-items: center;
     margin-top: 20px;

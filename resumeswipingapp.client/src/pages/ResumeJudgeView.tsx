@@ -9,8 +9,11 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/b
 const ResumeJudgeView = () => {
     const [resumeURL, setResumeURL] = useState<string | undefined>(undefined);
     const [numPages, setNumPages] = useState<number>();
-    const [pageNumber, setPageNumber] = useState(1);
     const [viewStart, setViewStart] = useState<Date | undefined>(undefined);
+    const [furthestScroll, setFurthestScroll] = useState<number>(0);
+    // this should never have a meaningful value, just changed to get a new resume to judge
+    const [resumeFlag, setResumeFlag] = useState(true);
+
 
     useEffect(() => {
         const getResume = async () => {
@@ -19,10 +22,22 @@ const ResumeJudgeView = () => {
         }
         getResume()
         setViewStart(new Date())
+        setFurthestScroll(0)
         return () => {
             if (resumeURL) URL.revokeObjectURL(resumeURL)
         }
-    }, [])
+    }, [resumeFlag])
+
+
+    // this is attached to the pdfViewer's onScrollEnd event, it updates the furthestScroll value when
+    // the pdf is scrolled further than the current value
+    function scrollTrack() {
+        const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer.scrollTop > furthestScroll) {
+            setFurthestScroll(pdfViewer.scrollTop);
+            
+        }
+    }
 
 
     async function handleToss() {
@@ -30,9 +45,13 @@ const ResumeJudgeView = () => {
         const viewEnd = new Date();
 
         const timeViewed = Math.round((viewEnd.getTime() - viewStart.getTime()) / 1000);
-        console.log("timeViewed is " + timeViewed);
 
-        // still need to set up getting scrolling data
+        // getting scrolling data
+        const pdfViewer = document.getElementById("pdfViewer");
+
+        // scrollHeight - clientHeight = how far the pdf can scroll
+        // divide furthestScroll by that value to get percentage scrolled
+        const scrollPercent = (furthestScroll / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
         
         const response = await fetch('api/feedback/submit', {
             method: 'POST',
@@ -43,7 +62,7 @@ const ResumeJudgeView = () => {
                 //ResumeID: "resID placeholder",
                 Opinion: false,
                 ViewDuration: timeViewed,
-                ViewDistance: 2.5,
+                ViewDistance: scrollPercent,
             }),
         })
             .then((res) => {
@@ -52,6 +71,42 @@ const ResumeJudgeView = () => {
                 }
             });
         console.log("Toss button clicked");
+        setResumeFlag(!resumeFlag);
+    }
+
+
+    async function handlePass() {
+        // get the current time as the end of the viewing
+        const viewEnd = new Date();
+
+        const timeViewed = Math.round((viewEnd.getTime() - viewStart.getTime()) / 1000);
+
+        // getting scrolling data
+        const pdfViewer = document.getElementById("pdfViewer");
+
+        // scrollHeight - clientHeight = how far the pdf can scroll
+        // divide furthestScroll by that value to get percentage scrolled
+        const scrollPercent = (furthestScroll / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
+
+        const response = await fetch('api/feedback/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                //ResumeID: "resID placeholder",
+                Opinion: true,
+                ViewDuration: timeViewed,
+                ViewDistance: scrollPercent,
+            }),
+        })
+            .then((res) => {
+                if (res.status === 400) {
+                    console.log(res.text());
+                }
+            });
+        console.log("Pass button clicked");
+        setResumeFlag(!resumeFlag);
     }
 
 
@@ -59,17 +114,19 @@ const ResumeJudgeView = () => {
         <div className="container">
             {/* old  resume display */}
             {/*{resumeURL ? (<embed id="pdfView" className="pdfViewer" src={resumeURL} type="application/pdf" />) : (<p>Loading</p>)}*/}
-
-            <Document file={resumeURL} onLoadSuccess={({ numPages }) => { setNumPages(numPages); } }>
-                {Array.from(new Array(numPages), (_el, index) => (
-                    <Page
-                        key={`page_${index + 1}`}
-                        pageNumber={index + 1}
-                        // still need to figure out how this part works
-                        //width={containerWidth ? Math.min(containerWidth, maxWidth) : maxWidth} 
-                    />
-                ))}
-            </Document>
+            <div id="pdfViewer" className="pdfViewer" style={{ overflowY: 'scroll' }} onScrollEnd={scrollTrack}>
+                <div className="resumeDisplay">
+                    <Document file={resumeURL} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
+                        {/* this loads all the pages of the pdf */}
+                        {Array.from(new Array(numPages), (_el, index) => (
+                            <Page
+                                key={`page_${index + 1}`}
+                                pageNumber={index + 1}
+                            />
+                        ))}
+                    </Document>
+                </div>
+            </div>
 
             <button id="toss" className="button" onClick={handleToss}>Toss</button>
             <button id="pass" className="button" onClick={handlePass}>Pass</button>
@@ -93,52 +150,5 @@ async function downloadResume() {
     }
 }
 
-
-//async function handleToss() {
-//    // get the current time as the end of the viewing
-//    const viewEnd = new Date();
-    
-//    const timeViewed = viewEnd.getTime() - viewStart.getTime
-//    const response = await fetch('api/feedback/submit', {
-//        method: 'POST',
-//        headers: {
-//            'Content-Type': 'application/json',
-//        },
-//        body: JSON.stringify({
-//            //ResumeID: "resID placeholder",
-//            Opinion: false,
-//            ViewDuration: timeViewed,
-//            ViewDistance: 2.5,
-//        }),
-//    })
-//        .then((res) => {
-//            if (res.status === 400) {
-//                console.log(res.text());
-//            }
-//        });
-//    console.log("Toss button clicked");
-//}
-async function handlePass() {
-    
-    const timeViewed = 90;
-    const response = await fetch('api/feedback/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            //ResumeID: "resID placeholder",
-            Opinion: true,
-            ViewDuration: timeViewed,
-            ViewDistance: 2.5,
-        }),
-    })
-        .then((res) => {
-            if (res.status === 400) {
-                console.log(res.text());
-            }
-        });
-    console.log("Pass button clicked");
-}
 
 export default ResumeJudgeView;
