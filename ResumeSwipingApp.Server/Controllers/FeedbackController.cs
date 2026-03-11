@@ -7,6 +7,9 @@ using System.Text.Json;
 namespace ResumeSwipingApp.Server.Controllers
 {
     // DTO class for receiving the data to create a feedback entry.
+    // using this instead of linking it as a complete Feedback model due to
+    // javascript not having an equivalent data type for TimeSpan.
+    // TODO: add UserID as a member of this class when user logins are integrated
     public class FeedbackDto
     {
         public Guid ResumeId { get; set; }
