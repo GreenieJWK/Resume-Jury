@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import FileManagement from "../components/FileManagement";
 import ResumeDetail from "../components/ResumeDetail";
 import type ResumeStats from "../types/resume-stats";
-// import ResumeStatsService from "../services/ResumeStatsService";
+import ResumeManagementService from "../services/ResumeManagementService";
 
 const dummyResumes: ResumeStats[] = [
   {
@@ -46,20 +46,20 @@ const ResumeManagementPage: React.FC = () => {
 
   useEffect(() => {
     // Commented out API call
-    // const fetchResumes = async () => {
-    //   try {
-    //     const data = await ResumeManagementService.fetchAllResumeStats();
-    //     setResumes(data);
-    //   } catch (error) {
-    //     setResumes([]);
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-    // fetchResumes();
+     const fetchResumes = async () => {
+       try {
+         const data = await ResumeManagementService.fetchAllResumeStats();
+         setResumes(data);
+       } catch (error) {
+         setResumes([]);
+       } finally {
+         setLoading(false);
+       }
+     };
+     fetchResumes();
 
     // Use dummy data instead
-    setResumes(dummyResumes);
+    //setResumes(dummyResumes);
     setLoading(false);
   }, []);
 
