@@ -35,7 +35,7 @@ const Navbar = () => {
                                 <Link className="nav-link" to="/resumes">Resumes</Link>
                             </li>
                             <li className="nav-item">
-                                <Link className="nav-link" to="/">Upload</Link>
+                                <Link className="nav-link" to="/Upload">Upload</Link>
                             </li>
                             <li className="nav-item">
                                 <a

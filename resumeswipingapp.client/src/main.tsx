@@ -7,6 +7,7 @@ import App from './App.tsx';
 import ResumeManagementPage from './pages/ResumeManagementPage.tsx';
 import AccoutView from './pages/AccountPage.tsx';
 import ResumeJudgeView from './pages/ResumeJudgeView.tsx';
+import UploadView from './UploadResumeWrapper.tsx';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 createRoot(document.getElementById('root')!).render(
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
                     <Route index element={<ResumeJudgeView />} />
                     <Route path="resumes" element={<ResumeManagementPage />}/>
                     <Route path="account" element={<AccoutView />} />
+                    <Route path="Upload" element={<UploadView/> }/>
                 </Route>
             </Routes>
         </BrowserRouter>
