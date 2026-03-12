@@ -1,5 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { useResumeJudge } from '../hooks/useResumeJudge';
+import { pdfjs, Document, Page } from 'react-pdf';
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 const ResumeJudgeView = () => {
     const {
@@ -8,11 +13,14 @@ const ResumeJudgeView = () => {
         isBusy,
         lastError,
         isQueueEmpty,
+        numPages,
+        setNumPages,
         loadNextResume,
         submitFeedback,
     } = useResumeJudge();
 
     const viewStartedAtRef = useRef<number>(Date.now());
+    const scrollDistanceRef = useRef<number>(0);
 
     useEffect(() => {
         void loadNextResume();
@@ -21,19 +29,21 @@ const ResumeJudgeView = () => {
     useEffect(() => {
         if (resumeId) {
             viewStartedAtRef.current = Date.now();
+            scrollDistanceRef.current = 0;
         }
     }, [resumeId]);
 
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
-
+        const pdfViewer = document.getElementById("pdfViewer");
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
+        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
 
         await submitFeedback({
             resumeId,
             opinion,
             viewDuration: viewDurationSeconds,
-            viewDistance: 2.5,
+            viewDistance: scrollPercent,
         });
 
         await loadNextResume();
@@ -47,18 +57,37 @@ const ResumeJudgeView = () => {
         a.click();
     };
 
+    function scrollUpdate() {
+        const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer.scrollTop > scrollDistanceRef.current) {
+            scrollDistanceRef.current = pdfViewer.scrollTop;
+
+        }
+    }
+
     return (
         <div className="container py-4">
                 <div className="col-12 col-md-10 col-lg-8">
                     {resumeUrl ? (
                         <>
-                            <div className="ratio ratio-4x3 border rounded shadow-sm">
-                                <iframe
-                                    id="pdfView"
-                                    src={resumeUrl}
-                                    title="Resume PDF"
-                                    style={{ width: '100%', height: '100%', border: 'none' }}
-                                />
+                        <div className="ratio ratio-4x3 border rounded shadow-sm">
+                            <div id="pdfViewer" className="pdfViewer" style={{ overflowY: 'scroll' }} onScrollEnd={scrollUpdate}>
+                                <Document file={resumeUrl} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
+                                    {/* this loads all the pages of the pdf */}
+                                    {Array.from(new Array(numPages), (_el, index) => (
+                                        <Page
+                                            key={`page_${index + 1}`}
+                                            pageNumber={index + 1}
+                                        />
+                                    ))}
+                                </Document>
+                                </div>
+                                {/*<iframe*/}
+                                {/*    id="pdfView"*/}
+                                {/*    src={resumeUrl}*/}
+                                {/*    title="Resume PDF"*/}
+                                {/*    style={{ width: '100%', height: '100%', border: 'none' }}*/}
+                                {/*/>*/}
                             </div>
                         </>
                     ) : isBusy ? (
