@@ -77,11 +77,42 @@ namespace ResumeSwipingApp.Server.Controllers
                 resumeStats.ViewTotal = likeCount + dislikeCount;
                 resumeStats.LikeTotal = likeCount;
                 resumeStats.DislikeTotal = dislikeCount;
-                resumeStats.TimeAverage = timeTotal/resumeStats.ViewTotal;
-                resumeStats.DistanceAverage = distanceTotal/resumeStats.ViewTotal;
+                if (resumeStats.ViewTotal > 0)
+                {
+                    resumeStats.TimeAverage = timeTotal / resumeStats.ViewTotal;
+                    resumeStats.DistanceAverage = distanceTotal / resumeStats.ViewTotal;
+                }
             }
 
             return resumeStats;
+        }
+
+        // For testing.
+        // This will give the stats of ALL the resume in the database.
+        // This must be yeeted before production.
+        [HttpGet("")]
+        public async Task<IActionResult> GetAllStats(CancellationToken cancellationToken)
+        {
+            var resumes = await _dbContext.Resumes
+                .Select(r => new { r.Id, r.FileName, r.FriendlyName, r.UploadedAt })
+                .ToListAsync(cancellationToken);
+
+            var allResumeStats = new List<ResumeSummaryDto>(resumes.Count);
+
+            foreach (var resume in resumes)
+            {
+                StatDto stats = await GetResumeStats(resume.Id);
+                allResumeStats.Add(new ResumeSummaryDto
+                {
+                    Id = resume.Id,
+                    FileName = resume.FileName,
+                    FriendlyName = resume.FriendlyName,
+                    UploadedAt = resume.UploadedAt,
+                    Stats = stats
+                });
+            }
+
+            return Ok(allResumeStats);
         }
 
 
@@ -139,7 +170,6 @@ namespace ResumeSwipingApp.Server.Controllers
             var result = JsonSerializer.Serialize(allResumeStats);
             return Ok(result);
         }
-
 
     }
 }

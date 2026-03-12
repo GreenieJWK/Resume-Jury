@@ -1,90 +1,109 @@
-import '../styles/ResumeJudgeView.css';
-import React, { useState, useEffect } from 'react';
-
+import React, { useEffect, useRef } from 'react';
+import { useResumeJudge } from '../hooks/useResumeJudge';
 
 const ResumeJudgeView = () => {
-    const [resumeURL, setResumeURL] = useState<string | undefined>(undefined);
+    const {
+        resumeId,
+        resumeUrl,
+        isBusy,
+        lastError,
+        isQueueEmpty,
+        loadNextResume,
+        submitFeedback,
+    } = useResumeJudge();
+
+    const viewStartedAtRef = useRef<number>(Date.now());
 
     useEffect(() => {
-        const getResume = async () => {
-            const url = await downloadResume()
-            if (url) setResumeURL(url)
+        void loadNextResume();
+    }, [loadNextResume]);
+
+    useEffect(() => {
+        if (resumeId) {
+            viewStartedAtRef.current = Date.now();
         }
-        getResume()
-        return () => {
-            if (resumeURL) URL.revokeObjectURL(resumeURL)
-        }
-    }, [])
-    return(
-      <div className="container">
-            {resumeURL ? (<embed id="pdfView" className="pdfViewer" src={resumeURL} type="application/pdf" />) : (<p>Loading</p>)}
-          
-          <button id="toss" className="button" onClick={handleToss}>Toss</button>
-          <button id="pass" className="button" onClick={handlePass}>Pass</button>
-      </div >
-  )
-}
+    }, [resumeId]);
 
-// downloadRandomResume
-// for testing ONLY
-// fetch api/resumes/random with GET
-// then download it
-async function downloadResume() {
-    const response = await fetch(`api/resumes/random`);
-    try {
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        return url;
-    }
-    catch(err) {
-        console.error(err)
-    }
-}
+    const handleJudge = async (opinion: boolean) => {
+        if (!resumeId) return;
 
+        const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
 
-async function handleToss() {
-
-    const timeViewed = 90;
-    const response = await fetch('api/feedback/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            //ResumeID: "resID placeholder",
-            Opinion: false,
-            ViewDuration: timeViewed,
-            ViewDistance: 2.5,
-        }),
-    })
-        .then((res) => {
-            if (res.status === 400) {
-                console.log(res.text());
-            }
+        await submitFeedback({
+            resumeId,
+            opinion,
+            viewDuration: viewDurationSeconds,
+            viewDistance: 2.5,
         });
-    console.log("Toss button clicked");
-}
-async function handlePass() {
-    
-    const timeViewed = 90;
-    const response = await fetch('api/feedback/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            //ResumeID: "resID placeholder",
-            Opinion: true,
-            ViewDuration: timeViewed,
-            ViewDistance: 2.5,
-        }),
-    })
-        .then((res) => {
-            if (res.status === 400) {
-                console.log(res.text());
-            }
-        });
-    console.log("Pass button clicked");
-}
+
+        await loadNextResume();
+    };
+
+    const handleDownload = () => {
+        if (!resumeUrl) return;
+        const a = document.createElement('a');
+        a.href = resumeUrl;
+        a.download = `resume-${resumeId ?? 'unknown'}.pdf`;
+        a.click();
+    };
+
+    return (
+        <div className="container py-4">
+                <div className="col-12 col-md-10 col-lg-8">
+                    {resumeUrl ? (
+                        <>
+                            <div className="ratio ratio-4x3 border rounded shadow-sm">
+                                <iframe
+                                    id="pdfView"
+                                    src={resumeUrl}
+                                    title="Resume PDF"
+                                    style={{ width: '100%', height: '100%', border: 'none' }}
+                                />
+                            </div>
+                        </>
+                    ) : isBusy ? (
+                        <div className="text-center py-5">
+                            <div className="spinner-border text-primary mb-3" role="status" />
+                            <p>Loading resume...</p>
+                        </div>
+                    ) : isQueueEmpty ? (
+                        <div className="alert alert-info text-center py-4 mb-0">
+                            <h5 className="mb-2">No resumes to review</h5>
+                            <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
+                            <button className="btn btn-outline-primary" onClick={() => void loadNextResume()}>
+                                Check again
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="text-center py-5">
+                            <p>No resume loaded.</p>
+                        </div>
+                    )}
+            </div>
+
+            {lastError && (
+                <div className="row justify-content-center mb-3">
+                    <div className="col-12 col-md-10 col-lg-8">
+                        <div className="alert alert-warning mb-0">{lastError}</div>
+                    </div>
+                </div>
+            )}
+
+            <div className="row justify-content-center">
+                <div className="col-auto">
+                    <button id="toss" className="btn btn-danger mx-3" onClick={() => void handleJudge(false)} disabled={isBusy || !resumeId}>
+                        Toss
+                    </button>
+                    <button className="btn btn-sm btn-outline-secondary mx-3" onClick={handleDownload}>
+                        Download PDF
+                    </button>
+                    <button id="pass" className="btn btn-success mx-3" onClick={() => void handleJudge(true)} disabled={isBusy || !resumeId}>
+                        Pass
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 export default ResumeJudgeView;

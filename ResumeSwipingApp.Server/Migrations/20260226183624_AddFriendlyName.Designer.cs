@@ -12,8 +12,8 @@ using ResumeSwipingApp.Server.Data;
 namespace ResumeSwipingApp.Server.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260224225830_ListToICollection")]
-    partial class ListToICollection
+    [Migration("20260226183624_AddFriendlyName")]
+    partial class AddFriendlyName
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -77,6 +77,10 @@ namespace ResumeSwipingApp.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("FriendlyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");

@@ -95,4 +95,13 @@ app.MapControllers();
 
 app.MapFallbackToFile("/index.html");
 
+// Adding seed data after app creation, before app.Run()
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    await DevDataSeeder.SeedAsync(db);
+}
+
 app.Run();

@@ -1,5 +1,5 @@
 export default interface ResumeStats {
-    resumeId: string;
+    id: string;
     fileName: string;
     friendlyName: string;
     uploadedAt: string;
