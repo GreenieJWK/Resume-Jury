@@ -18,6 +18,7 @@ export function useResumeJudge() {
     const [isBusy, setIsBusy] = useState(false);
     const [lastError, setLastError] = useState<string | null>(null);
     const [isQueueEmpty, setIsQueueEmpty] = useState(false);
+    const [numPages, setNumPages] = useState<number>(0);
 
     // This ref holds the current object URL for the loaded resume PDF. It allows us to revoke the URL when it's no longer needed to free up memory.
     const currentObjectUrlRef = useRef<string | null>(null);
@@ -90,6 +91,8 @@ export function useResumeJudge() {
         isBusy,
         lastError,
         isQueueEmpty,
+        numPages,
+        setNumPages,
         loadNextResume,
         submitFeedback,
     };
