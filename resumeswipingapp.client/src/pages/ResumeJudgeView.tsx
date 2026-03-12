@@ -19,7 +19,15 @@ const ResumeJudgeView = () => {
         submitFeedback,
     } = useResumeJudge();
 
-    const viewStartedAtRef = useRef<number>(Date.now());
+    // Do not call Date.now() during render to satisfy the react-hooks/purity rule.
+    // Initialize the value on mount and update when a new resume is loaded.
+    const viewStartedAtRef = useRef<number>(0);
+
+    useEffect(() => {
+        // Initialize start time on mount
+        viewStartedAtRef.current = Date.now();
+    }, []);
+
     const scrollDistanceRef = useRef<number>(0);
 
     useEffect(() => {
@@ -36,6 +44,7 @@ const ResumeJudgeView = () => {
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
         const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer == null) return;
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
         const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
 
@@ -59,6 +68,7 @@ const ResumeJudgeView = () => {
 
     function scrollUpdate() {
         const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer == null) return;
         if (pdfViewer.scrollTop > scrollDistanceRef.current) {
             scrollDistanceRef.current = pdfViewer.scrollTop;
 
