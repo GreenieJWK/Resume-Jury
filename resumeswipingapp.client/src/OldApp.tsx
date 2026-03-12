@@ -112,25 +112,25 @@ function App() {
     // for testing ONLY
     // fetch api/resumes/download/{id} with GET
     
-    async function downloadResume(id: string) {
-        const response = await fetch(`api/resumes/download/${id}`);
-        if (response.ok) {
-            // the return is a File type
-            // we want to download it
-            // get the blob
-            // put the blob in a url and into a link
-            // click it
-            // delete the link
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'resume_downloaded.pdf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    }
+    //async function downloadResume(id: string) {
+    //    const response = await fetch(`api/resumes/download/${id}`);
+    //    if (response.ok) {
+    //        // the return is a File type
+    //        // we want to download it
+    //        // get the blob
+    //        // put the blob in a url and into a link
+    //        // click it
+    //        // delete the link
+    //        const blob = await response.blob();
+    //        const url = window.URL.createObjectURL(blob);
+    //        const a = document.createElement('a');
+    //        a.href = url;
+    //        a.download = 'resume_downloaded.pdf';
+    //        document.body.appendChild(a);
+    //        a.click();
+    //        document.body.removeChild(a);
+    //    }
+    //}
     
 
     // downloadRandomResume

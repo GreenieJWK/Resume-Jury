@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useResumeJudge } from '../hooks/useResumeJudge';
 
 const ResumeJudgeView = () => {
@@ -12,7 +12,14 @@ const ResumeJudgeView = () => {
         submitFeedback,
     } = useResumeJudge();
 
-    const viewStartedAtRef = useRef<number>(Date.now());
+    // Do not call Date.now() during render to satisfy the react-hooks/purity rule.
+    // Initialize the value on mount and update when a new resume is loaded.
+    const viewStartedAtRef = useRef<number>(0);
+
+    useEffect(() => {
+        // Initialize start time on mount
+        viewStartedAtRef.current = Date.now();
+    }, []);
 
     useEffect(() => {
         void loadNextResume();

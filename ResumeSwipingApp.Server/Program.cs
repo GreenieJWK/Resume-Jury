@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
+using System.Reflection;
 
 // Server Design:
 // There will be two sections: client-facing and database-facing.
@@ -64,16 +65,27 @@ using ResumeSwipingApp.Server.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Detect build-time OpenAPI document generation host.
+var isBuildTimeOpenApiGeneration =
+    string.Equals(
+        Assembly.GetEntryAssembly()?.GetName().Name,
+        "GetDocument.Insider",
+        StringComparison.Ordinal);
 
 // Configure DbContext with SQL Server
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-    options.AddInterceptors(new DeleteUserInterceptor()); // This will null the JudgingUserId of any Feedback given by a user when that user is deleted.
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql => sql.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorNumbersToAdd: null));
+
+    options.AddInterceptors(new DeleteUserInterceptor());
 });
 
 var app = builder.Build();
@@ -96,7 +108,10 @@ app.MapControllers();
 app.MapFallbackToFile("/index.html");
 
 // Adding seed data after app creation, before app.Run()
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
+//{
+// Skip DB migration/seed during build-time OpenAPI generation.
+if (!isBuildTimeOpenApiGeneration)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();

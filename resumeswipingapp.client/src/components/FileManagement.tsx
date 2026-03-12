@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFileManagement } from '../hooks/useFileManagement';
 
 // This component provides UI for uploading single or multiple PDF files.

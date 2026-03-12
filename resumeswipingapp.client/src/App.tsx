@@ -2,7 +2,7 @@
 //import './ResumeJudgeView.css';
 
 //import ResumeJudgeView from './pages/ResumeJudgeView.tsx';
-import React from 'react';
+//import React from 'react';
 //import Banner from './Banner.tsx';
 import Navbar from './components/Navbar';
 import { Outlet } from 'react-router-dom';
