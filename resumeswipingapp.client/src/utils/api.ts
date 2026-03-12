@@ -1,4 +1,4 @@
-const API_URL = "https://resumeswipingappserver20260311211930-bnhfcgh7f7dme6gf.canadacentral-01.azurewebsites.net"
+const API_URL = ""
 
 export async function apiFetch<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const response = await fetch(`${API_URL}${endpoint}`, {
