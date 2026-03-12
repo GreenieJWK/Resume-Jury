@@ -27,7 +27,7 @@ const ResumeJudgeView = () => {
         // Initialize start time on mount
         viewStartedAtRef.current = Date.now();
     }, []);
-    const viewStartedAtRef = useRef<number>(Date.now());
+
     const scrollDistanceRef = useRef<number>(0);
 
     useEffect(() => {
@@ -44,6 +44,7 @@ const ResumeJudgeView = () => {
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
         const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer == null) return;
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
         const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
 
@@ -67,6 +68,7 @@ const ResumeJudgeView = () => {
 
     function scrollUpdate() {
         const pdfViewer = document.getElementById("pdfViewer");
+        if (pdfViewer == null) return;
         if (pdfViewer.scrollTop > scrollDistanceRef.current) {
             scrollDistanceRef.current = pdfViewer.scrollTop;
 
