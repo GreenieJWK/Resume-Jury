@@ -1,15 +1,17 @@
 import React, { type ChangeEvent } from 'react';
 import Modal from './components/Modal';
-import './UploadResumePage.css';
+//import {useFileManagement} from './hooks/useFileManagement'
 
 
 interface UploadModalProps {
-    sentResume: (input:string) => void;
+    sentResumeURL: (input: string) => void;
+    sentResumeFile: (input: File) => void;
     isOpen: boolean;
     onClose: () => void;
 }
 
-const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, sentResume }) => {
+const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, sentResumeURL, sentResumeFile }) => {
+   
 
     const handleInputedResume = (input: ChangeEvent<HTMLInputElement>) => {
         const files = input.target.files;
@@ -17,7 +19,8 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, sentResume }
         if (files) {
             const resume = files[0];
             const url = URL.createObjectURL(resume);
-            sentResume(url);
+            sentResumeURL(url);
+            sentResumeFile(resume);
         };
     };
 
@@ -34,6 +37,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, sentResume }
                
                 <h1>UPLOAD THE FILE</h1>
             </Modal>
+
            
         </>
 
