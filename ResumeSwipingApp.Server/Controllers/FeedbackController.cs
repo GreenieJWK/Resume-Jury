@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using System;
 using System.Text.Json;
 
 namespace ResumeSwipingApp.Server.Controllers
@@ -78,6 +79,15 @@ namespace ResumeSwipingApp.Server.Controllers
             var result = JsonSerializer.Serialize(feedback);
             Console.WriteLine(result);
             return Ok(result);
+        }
+
+        // temporary api route for easily removing all the records from the Feedbacks table in the database
+        // for testing purposes, being used via it's url in a browser
+        [HttpGet("wipeTable")]
+        public async Task<IActionResult> WipeTable(CancellationToken cancellationToken)
+        {
+            _dbContext.Database.ExecuteSqlRaw("TRUNCATE TABLE [Feedbacks]");
+            return Ok();
         }
     }
 }

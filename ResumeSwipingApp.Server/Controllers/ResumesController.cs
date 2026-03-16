@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using System.Security.Cryptography;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
@@ -113,6 +114,35 @@ namespace ResumeSwipingApp.Server.Controllers
             //int selectedFile = new Random().Next(0, resume.Length);
             //byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
             //return File(buffer, "application/pdf");
+        }
+
+        // RandomNew
+        // Get a random resume that the user hasn't given feedback to yet
+        // Created separately from the random API route so any testing not involving users isn't impacted
+        // This should replace the random API route after user accounts are completely implemented
+        [HttpGet("randomNew/{uid}")]
+        public async Task<IActionResult> RandomNew(string uid, CancellationToken cancellationToken)
+        {
+            var res = Guid.TryParse(uid, out var userId);
+            if (res == false)
+            {
+                return BadRequest();
+            }
+
+            //get a random resume from _dbContext.Resumes
+            var resume = await _dbContext.Resumes
+                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId)) // where no feedback for the resume has been given by the user
+                .OrderBy(r => Guid.NewGuid())
+                .Select(r => r.Id) // Only selecting the resume ID to be used with /download/{id}
+                .FirstOrDefaultAsync(cancellationToken);
+            
+
+            if (resume == Guid.Empty)
+            {
+                return NotFound("No resumes available.");
+            }
+
+            return Ok(resume);  
         }
 
         // Update friendly name
