@@ -28,9 +28,8 @@ class ResumeManagementService {
     }
 
     static async updateResumeFriendlyName(resumeId: string, newName: string): Promise<void> {
-        await fetch(`/api/resumes/${resumeId}/friendlyName`, {
+        await authenticatedFetch<void>(`/api/resumes/${resumeId}/friendlyName`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ friendlyName: newName }),
         });
     }
