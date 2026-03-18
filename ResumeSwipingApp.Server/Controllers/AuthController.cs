@@ -98,6 +98,7 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     /// Signs out the current authenticated user.
     /// Requires authenticated user.
     /// SignOutAsync clears/invalidate auth cookie (Set-Cookie with expired value).
+    /// [Authorize] makes this only accessible to users with valid auth cookie; otherwise returns 401 Unauthorized.
     /// </summary>
     [HttpPost("sign-out")]
     [Authorize]
@@ -111,13 +112,12 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     /// Returns the current authenticated user's basic profile from claims.
     /// Used by client to check login state.
     /// This shows how to access the claims we set from the Google token after validating the cookie on incoming requests.
+    /// [Authorize] makes this only accessible to users with valid auth cookie; otherwise returns 401 Unauthorized.
     /// </summary>
     [HttpGet("me")]
+    [Authorize]
     public IActionResult Me()
     {
-        if (User?.Identity?.IsAuthenticated != true)
-            return Unauthorized();
-
         return Ok(new
         {
             Name = User.FindFirst(ClaimTypes.Name)?.Value ?? string.Empty,
