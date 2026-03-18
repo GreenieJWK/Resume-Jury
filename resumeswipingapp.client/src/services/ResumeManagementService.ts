@@ -1,6 +1,6 @@
 import type ResumeStats from "../types/resume-stats";
 import type { ResumeSummaryDto } from "../types/resume-summary-dto";
-import { authenticatedFetch } from "../utils/api";
+import { apiFetch } from "../utils/api";
 
 // Specific error type for the "no resumes available" case.
 export class NoResumeAvailableError extends Error {
@@ -12,7 +12,7 @@ export class NoResumeAvailableError extends Error {
 
 class ResumeManagementService {
     static async fetchAllResumeStats(): Promise<ResumeStats[]> {
-        const summaries = await authenticatedFetch<ResumeSummaryDto[]>(`/api/stats`);
+        const summaries = await apiFetch<ResumeSummaryDto[]>(`/api/stats`);
 
         return summaries.map((s) => ({
             id: s.id,
@@ -28,7 +28,7 @@ class ResumeManagementService {
     }
 
     static async updateResumeFriendlyName(resumeId: string, newName: string): Promise<void> {
-        await authenticatedFetch<void>(`/api/resumes/${resumeId}/friendlyName`, {
+        await apiFetch<void>(`/api/resumes/${resumeId}/friendlyName`, {
             method: 'PUT',
             body: JSON.stringify({ friendlyName: newName }),
         });
