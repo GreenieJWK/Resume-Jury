@@ -17,6 +17,17 @@ export const authService = {
         });
     },
 
+    // login to user account, creating one if not pre-existing
+    async login(idToken: string): Promise<void> {
+        const res = await apiFetch<void>('/api/user/login', {
+            method: 'POST',
+            body: JSON.stringify({ idToken }),
+            responseType: 'text'
+        });
+        // returns the user's internal ID
+        return res;
+    },
+
     // Sign out by clearing the server-side cookie
     async signOut(): Promise<void> {
         await apiFetch<void>('/api/auth/sign-out', {
