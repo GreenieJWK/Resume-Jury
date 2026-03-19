@@ -1,6 +1,6 @@
 import type ResumeStats from "../types/resume-stats";
 import type { ResumeSummaryDto } from "../types/resume-summary-dto";
-import { apiFetch } from "../utils/api";
+import { ApiError, apiFetch } from "../utils/api";
 
 // Specific error type for the "no resumes available" case.
 export class NoResumeAvailableError extends Error {
@@ -28,46 +28,48 @@ class ResumeManagementService {
     }
 
     static async updateResumeFriendlyName(resumeId: string, newName: string): Promise<void> {
-        await apiFetch<void>(`/api/resumes/${resumeId}/friendlyName`, {
-            method: 'PUT',
+        await apiFetch<void>(`/api/resumes/${resumeId}/friendly-name`, {
+            method: 'PATCH',
             body: JSON.stringify({ friendlyName: newName }),
+            responseType: 'void',
         });
     }
 
-    static async uploadResume(file: File): Promise<any> {
+    static async deleteResume(resumeId: string): Promise<void> {
+        await apiFetch<void>(`/api/resumes/${resumeId}`, {
+            method: 'DELETE',
+            responseType: 'void',
+        });
+    }
+
+    static async uploadResume(file: File): Promise<{ id: string }> {
         const formData = new FormData();
         formData.append('file', file);
-        const response = await fetch('/api/resumes/upload', {
+
+        return await apiFetch<{ id: string }>('/api/resumes/upload', {
             method: 'POST',
             body: formData
         });
-        if (!response.ok) throw new Error('Upload failed');
-        return response.json();
     }
 
     static async downloadResume(id: string): Promise<Blob> {
-        const response = await fetch(`/api/resumes/download/${id}`);
-        if (!response.ok) throw new Error('Download failed');
-        const blob = await response.blob();
-        return blob;
+        return await apiFetch<Blob>(`/api/resumes/download/${id}`, {
+            responseType: 'blob'
+        });
     }
 
     static async downloadRandomResume(): Promise<{ id: string; blob: Blob }> {
-        // Get random resume ID from metadata endpoint.
-        const metadataResponse = await fetch(`/api/resumes/random`);
+        try {
+            const { id } = await apiFetch<{ id: string }>(`/api/resumes/random`);
+            const blob = await this.downloadResume(id);
+            return { id, blob };
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 404) {
+                throw new NoResumeAvailableError("No resumes available.");
+            }
 
-        // 404 means there are currently no resumes to judge.
-        if (metadataResponse.status === 404) {
-            throw new NoResumeAvailableError("No resumes available.");
+            throw error;
         }
-
-        if (!metadataResponse.ok) throw new Error('Failed to get random resume');
-        const { id } = await metadataResponse.json();
-
-        // Download the blob using the existing method.
-        const blob = await this.downloadResume(id);
-
-        return { id, blob };
     }
 }
 
