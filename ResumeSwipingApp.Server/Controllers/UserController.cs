@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
 using System.ComponentModel.DataAnnotations;
@@ -12,36 +13,37 @@ namespace ResumeSwipingApp.Server.Controllers
     public class UserController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
-
+        private UserHelper userService = new UserHelper(dbContext);
 
         [HttpPost("login")]
         public async Task<IActionResult> FindUser(CancellationToken cancellationToken)
         {
+            // this for testing only
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             Console.WriteLine("email - " + email);
             Console.WriteLine("sub - " + sub);
 
-            if(sub == null)
+            // call user helper to pretty much just check for existence
+            var uid = userService.FindUser(User);
+
+            // google login's been treated as an optional step
+            if(uid == null)
             {
                 return BadRequest("User hasn't logged in");
             }
-
-            // check for sub already in the database
-            var existingAccount = _dbContext.Users.Where(r => r.GoogleSub.Equals(sub)).SingleOrDefault();
-            if (existingAccount == null) {
+            
+            // user doesn't yet exist here
+            if (uid == Guid.Empty)
+            {
                 // create user
                 var id = await CreateUser(cancellationToken);
                 return id == null ? NotFound() : Ok(id);
             }
-            else
-            {
-                // grab user's id
-                return Ok(existingAccount.Id);
+            else {
+                // returning user, returns user's Id for testing purposes
+                return Ok(uid);
             }
-
-            
-
         }
 
 
