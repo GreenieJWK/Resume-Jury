@@ -1,5 +1,4 @@
 
-
 import UploadResumePage from './UploadResumePage.tsx';
 
 const UploadedResumes = () => {

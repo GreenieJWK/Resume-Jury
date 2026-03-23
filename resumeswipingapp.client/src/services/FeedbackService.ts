@@ -9,7 +9,7 @@ export type SubmitFeedbackRequest = {
 
 class FeedbackService {
     static async submit(input: SubmitFeedbackRequest): Promise<void> {
-        await authenticatedFetch('api/feedback/submit', {
+        await authenticatedFetch('/api/feedback/submit', {
             method: 'POST',
             body: JSON.stringify({
                 ResumeId: input.resumeId,

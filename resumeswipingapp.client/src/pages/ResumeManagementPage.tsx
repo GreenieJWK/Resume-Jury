@@ -4,41 +4,41 @@ import ResumeDetail from "../components/ResumeDetail";
 import type ResumeStats from "../types/resume-stats";
 import ResumeManagementService from "../services/ResumeManagementService";
 
-const dummyResumes: ResumeStats[] = [
-  {
-    id: "1",
-    fileName: "resume1.pdf",
-    friendlyName: "Font size 64",
-    uploadedAt: "2026-03-01T10:00:00Z",
-    totalView: 12,
-    totalLikes: 2,
-    totalDislikes: 10,
-    averageViewingSeconds: 17,
-    averageViewingDistance: 1,
-  },
-  {
-    id: "2",
-    fileName: "resume2.pdf",
-    friendlyName: "12 pages",
-    uploadedAt: "2026-03-02T11:30:00Z",
-    totalView: 20,
-    totalLikes: 1,
-    totalDislikes: 19,
-    averageViewingSeconds: 18,
-    averageViewingDistance: 2.2,
-  },
-  {
-    id: "3",
-    fileName: "resume3.pdf",
-    friendlyName: "copypasta",
-    uploadedAt: "2026-03-03T09:15:00Z",
-    totalView: 7,
-    totalLikes: 7,
-    totalDislikes: 0,
-    averageViewingSeconds: 32,
-    averageViewingDistance: 1,
-  },
-];
+//const dummyResumes: ResumeStats[] = [
+//  {
+//    id: "1",
+//    fileName: "resume1.pdf",
+//    friendlyName: "Font size 64",
+//    uploadedAt: "2026-03-01T10:00:00Z",
+//    totalView: 12,
+//    totalLikes: 2,
+//    totalDislikes: 10,
+//    averageViewingSeconds: 17,
+//    averageViewingDistance: 1,
+//  },
+//  {
+//    id: "2",
+//    fileName: "resume2.pdf",
+//    friendlyName: "12 pages",
+//    uploadedAt: "2026-03-02T11:30:00Z",
+//    totalView: 20,
+//    totalLikes: 1,
+//    totalDislikes: 19,
+//    averageViewingSeconds: 18,
+//    averageViewingDistance: 2.2,
+//  },
+//  {
+//    id: "3",
+//    fileName: "resume3.pdf",
+//    friendlyName: "copypasta",
+//    uploadedAt: "2026-03-03T09:15:00Z",
+//    totalView: 7,
+//    totalLikes: 7,
+//    totalDislikes: 0,
+//    averageViewingSeconds: 32,
+//    averageViewingDistance: 1,
+//  },
+//];
 
 const ResumeManagementPage: React.FC = () => {
   const [resumes, setResumes] = useState<ResumeStats[]>([]);
@@ -51,6 +51,7 @@ const ResumeManagementPage: React.FC = () => {
          const data = await ResumeManagementService.fetchAllResumeStats();
          setResumes(data);
        } catch (error) {
+           console.error("Error fetching resume stats:", error);
          setResumes([]);
        } finally {
          setLoading(false);

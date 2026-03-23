@@ -30,7 +30,7 @@ namespace ResumeSwipingApp.Server.Controllers
         // creates a Feedback entry to hold this data in the database
         // TODO: add UserID to the Feedback creation when user logins are integrated
         //       add ResumeID after finding out if that's test-able in this version of the project
-        [HttpPost("submit/")]
+        [HttpPost("submit")]
         public async Task<IActionResult> Submit([FromBody] FeedbackDto data, CancellationToken cancellationToken)
         {
             var user = await _dbContext.Users
@@ -69,7 +69,7 @@ namespace ResumeSwipingApp.Server.Controllers
         }
 
         // temporary api route for testing grabbing the Feedback from the database
-        [HttpGet("getTest/")]
+        [HttpGet("getTest")]
         public async Task<IActionResult> GetTest(CancellationToken cancellationToken)
         {
             var feedback = await _dbContext.Feedbacks
