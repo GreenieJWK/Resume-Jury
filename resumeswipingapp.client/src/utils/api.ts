@@ -1,64 +1,87 @@
-const API_URL = ""
+const API_URL = '';
 
-export async function apiFetch<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${API_URL}${endpoint}`, {
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-        }
-    })
+// Supported response payload handling for the API helper.
+type ApiResponseType = 'json' | 'text' | 'blob' | 'void';
 
-    if (!response.ok) throw new Error(`Request failed: ${response.statusText}`)
+// Request options passed to the API helper.
+// responseType controls how a successful response body is parsed.
+type ApiOptions = RequestInit & {
+    responseType?: ApiResponseType;
+};
 
-    return await response.json()
+// Standardized HTTP error for failed API calls.
+// Includes status information and optional raw response body for troubleshooting.
+export class ApiError extends Error {
+    status: number;
+    statusText: string;
+    responseBody?: string;
+
+    constructor(status: number, statusText: string, responseBody?: string) {
+        super(`Request failed (${status}): ${statusText}`);
+        this.name = 'ApiError';
+        this.status = status;
+        this.statusText = statusText;
+        this.responseBody = responseBody;
+    }
 }
 
-export async function authenticatedFetch<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    //const { authService } = await import('../services/authService') // Import authService dynamically to avoid circular dependency
+// Core request function used by apiFetch.
+// Applies default method/headers.
+// Sends cookies via credentials: 'include'.
+// Throws ApiError.
+// Parses response according to responseType.
+async function request<T = unknown>(endpoint: string, options: ApiOptions = {}): Promise<T> {
+    const method = (options.method ?? 'GET').toUpperCase();
+    const headers = new Headers(options.headers);
+    const hasBody = options.body !== undefined && options.body !== null;
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
-    //const token = authService.getToken() // Get the token from the authService.
-
-    //if (!token) {
-    //    throw new Error('No valid token found - please login again')
-    //}
-
-    //// Make the API request with the Authorization header set to the Bearer token.
-    //const response = await fetch(`${API_URL}${endpoint}`, {
-    //    ...options,
-    //    headers: {
-    //        'Content-Type': 'application/json',
-    //        ...options.headers,
-    //        'Authorization': `Bearer ${token}`
-    //    }
-    //})
-
-    //if (!response.ok) {
-    //    if (response.status === 401) {
-    //        authService.clearToken()
-    //        throw new Error('Unauthorized - token may have expired')
-    //    }
-    //    throw new Error(`Request failed: ${response.statusText}`)
-    //}
-
-    //// Handle empty responses (204 No Content, etc.)
-    //const contentType = response.headers.get('content-type')
-    //if (!contentType || !contentType.includes('application/json')) {
-    //    return undefined as T
-    //}
-
-    //return await response.json()
-
+    // Only set JSON content type for non-FormData requests with a body.
+    // FormData must allow the browser to generate the multipart boundary.
+    if (hasBody && !isFormData && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+    }
 
     const response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
+        method,
+        credentials: 'include',
+        headers
+    });
+
+    // Normalize non-success responses into a typed error.
+    if (!response.ok) {
+        let responseBody: string | undefined;
+
+        try {
+            responseBody = await response.text();
+        } catch {
+            responseBody = undefined;
         }
-    })
 
-    if (!response.ok) throw new Error(`Request failed: ${response.statusText}`)
+        throw new ApiError(response.status, response.statusText, responseBody);
+    }
 
-    return await response.json()
+    const responseType = options.responseType ?? 'json';
+
+    // No payload expected.
+    if (responseType === 'void' || response.status === 204) {
+        return undefined as T;
+    }
+
+    if (responseType === 'text') {
+        return await response.text() as T;
+    }
+
+    if (responseType === 'blob') {
+        return await response.blob() as T;
+    }
+
+    // Default response parsing.
+    return await response.json() as T;
+}
+
+// Public API helper for typed endpoint calls.
+export function apiFetch<T = unknown>(endpoint: string, options: ApiOptions = {}): Promise<T> {
+    return request<T>(endpoint, options);
 }

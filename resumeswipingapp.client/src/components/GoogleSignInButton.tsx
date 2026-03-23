@@ -1,36 +1,36 @@
-
-type CredentialResponse = {
-  credential: string;
-  clientId?: string;
-  select_by?: string;
-};
+import { GoogleLogin } from '@react-oauth/google';
+import type { CredentialResponse } from '@react-oauth/google';
+import AuthService from '../services/AuthService';
 
 interface GoogleSignInButtonProps {
-  onSuccess: (credentialResponse: CredentialResponse) => void;
+  onSuccess: () => void;
   onError?: () => void;
 }
 
 function GoogleSignInButton({ onSuccess, onError }: GoogleSignInButtonProps) {
-  const handleSignInClick = () => {
-    try {
-      const response: CredentialResponse = { credential: '' };
-      onSuccess(response);
-    } catch {
-      onError?.();
+  const handleError = () => onError?.();
+
+  // Google Sign-In returns the ID token in `response.credential`
+  const handleSuccess = async (response: CredentialResponse) => {
+    const idToken = response?.credential ?? null;
+    if (idToken) {
+      await AuthService.signInWithGoogle(idToken);
+        onSuccess();
+        // log user in on the server, creating new account if not pre-existing
+        // need to somehow store the ID in res globally?
+        const res = await AuthService.login(idToken);
+        console.log("login result - " + res);
+        onSuccess();
+    } else {
+      handleError();
     }
   };
 
   return (
-    //<GoogleLogin
-    //    onSuccess={onSuccess}
-    //    onError={onError || (() => console.log('Login Failed'))}
-    //    useOneTap
-    //    text="signin_with"
-    //    shape="rectangular"
-    //    size="large"
-    //    width="100%"
-    ///>
-    <button onClick={handleSignInClick}>Sign In with Google</button>
+    <GoogleLogin
+      onSuccess={handleSuccess}
+      onError={handleError}
+    />
   );
 }
 
