@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import UploadModal from './UploadModal';
+import ResumeDetail from './components/ResumeDetail'
+import ResumeStats from './types/resume-stats'
 
 
 
@@ -8,12 +10,20 @@ const UploadResumePage = () => {
   
 
     const [showUpload, setShowUpload] = useState(false);
+    const [resumeID, setResumeId] = useState<string | null>();
+
+    const handleSentResumeID = useCallback((resume: string) => {
+       
+
+        setResumeId(resume);
+       
+    }, []);
 
 
     return (
 
         <>
-            <UploadModal isOpen={showUpload} onClose={() => setShowUpload(false)}>
+            <UploadModal isOpen={showUpload} onClose={() => setShowUpload(false)} uploadedResumeId={handleSentResumeID}>
 
             </UploadModal>
 
@@ -29,6 +39,8 @@ const UploadResumePage = () => {
                     Upload
                 </a>
             </li>
+
+            <ResumeDetail/>
 
         </>
 
