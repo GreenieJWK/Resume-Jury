@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
 import UploadModal from './UploadModal';
 import ResumeDetail from './components/ResumeDetail'
-import ResumeStats from './types/resume-stats'
+import ResumeManagementService from "./services/ResumeManagementService";
+import type ResumeStats from './types/resume-stats'
 
 
 
@@ -11,14 +12,23 @@ const UploadResumePage = () => {
 
     const [showUpload, setShowUpload] = useState(false);
     const [resumeID, setResumeId] = useState<string | null>();
+    const [resume, setResume] = useState<ResumeStats>();
+
+
 
     const handleSentResumeID = useCallback((resume: string) => {
-       
-
         setResumeId(resume);
        
     }, []);
 
+    const getUploadedResume = async () =>
+    {
+        if (resumeID != null) {
+            const uploadedResume = await ResumeManagementService.downloadResume(resumeID);
+            setResume(uploadedResume);
+        }
+    }
+    getUploadedResume();
 
     return (
 
@@ -40,8 +50,11 @@ const UploadResumePage = () => {
                 </a>
             </li>
 
-            <ResumeDetail/>
-
+           
+                <div className="col-12 col-md-6" key={resume.id}>
+                    <ResumeDetail {...resume} onDelete={handleDeleteResume} />
+                </div>
+      
         </>
 
     );
