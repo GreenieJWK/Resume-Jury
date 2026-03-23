@@ -28,11 +28,11 @@ namespace ResumeSwipingApp.Server.Controllers.Utilities
                 return null;
             }
 
-            // grab user ID
-            Guid.TryParse(_dbContext.Users.Where(r => r.GoogleSub.Equals(sub)).Select(r => r.GoogleSub).SingleOrDefault(), out var uid);
+            // try to grab user ID
+            var uid = _dbContext.Users.Where(r => r.GoogleSub.Equals(sub)).Select(u => u.Id).SingleOrDefault();
 
-            // no need to check the TryParse result here, on success uid is the User's ID, on failure uid is Guid.Empty
-            // so if the sub isn't yet linked to a User, this function returns Guid.Empty
+            // if the sub isn't yet linked to a User, this function returns Guid.Empty due to SingleOrDefault
+            // else it's the user's Id
             return uid;
 
         }
