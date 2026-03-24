@@ -55,6 +55,45 @@ namespace ResumeSwipingApp.Server.Migrations
                     b.ToTable("Feedbacks");
                 });
 
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.NocClassification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("HierarchicalStructure")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("NocClassifications");
+                });
+
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
                 {
                     b.Property<Guid>("Id")
@@ -79,6 +118,9 @@ namespace ResumeSwipingApp.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("NocId")
+                        .HasColumnType("int");
+
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
@@ -89,6 +131,8 @@ namespace ResumeSwipingApp.Server.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NocId");
 
                     b.HasIndex("UserId");
 
@@ -134,13 +178,25 @@ namespace ResumeSwipingApp.Server.Migrations
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>
                 {
+                    b.HasOne("ResumeSwipingApp.Server.Models.NocClassification", "Noc")
+                        .WithMany("Resumes")
+                        .HasForeignKey("NocId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("ResumeSwipingApp.Server.Models.User", "User")
                         .WithMany("Resumes")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Noc");
+
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ResumeSwipingApp.Server.Models.NocClassification", b =>
+                {
+                    b.Navigation("Resumes");
                 });
 
             modelBuilder.Entity("ResumeSwipingApp.Server.Models.Resume", b =>

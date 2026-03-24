@@ -20,6 +20,10 @@ namespace ResumeSwipingApp.Server.Models
 
         public User? User { get; set; }
 
+        public int? NocId { get; set; }
+
+        public NocClassification? Noc { get; set; }
+
         public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
     }
 }
