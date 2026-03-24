@@ -24,7 +24,7 @@ namespace ResumeSwipingApp.Server.Controllers.Utilities
             var sub = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (sub == null)
             {
-                // user hasn't logged in with google, client should be told somehow
+                // user hasn't logged in with google, client should be told somehow / guest account shenanigans ensue?
                 return null;
             }
 

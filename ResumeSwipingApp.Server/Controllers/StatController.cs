@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
 using System.Text.Json;
@@ -12,6 +13,7 @@ namespace ResumeSwipingApp.Server.Controllers
     public class StatController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
+        private UserHelper userService = new UserHelper(dbContext);
 
         // DTO class for holding the calculated statistics of a single Resume
         public class StatDto
@@ -126,31 +128,66 @@ namespace ResumeSwipingApp.Server.Controllers
         }
 
         // gets all resumes from a user
-        [HttpGet("getAllResumes/{uid}")]
-        public async Task<IActionResult> GetAllResumes(string uid, CancellationToken cancellationToken)
+        [HttpGet("getAllResumes"/*/{uid}"*/)]
+        public async Task<IActionResult> GetAllResumes(/*string uid,*/ CancellationToken cancellationToken)
         {
-            Console.WriteLine("hello?");
-            var res = Guid.TryParse(uid, out var userId);
-            if (res == false)
+            //var res = Guid.TryParse(uid, out var userId);
+            //if (res == false)
+            //{
+            //    return BadRequest();
+            //}
+
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
             {
-                return BadRequest();
+                // what this checks is almost definitely going to need to be changed when guests are implemented
+                Console.WriteLine("no user logged in, guests won't be able to own Resumes. using seed account while testing");
+                // USING SEED USER FOR TESTING
+                var user = await _dbContext.Users
+                .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+                if (user is null)
+                {
+                    // this can probably be the result of this after we have no need for the seed user
+                    return BadRequest("Must be logged in to view Resume Stats.");
+                }
+                userId = user.Id;
             }
+            
             var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(userId)).ToListAsync();
-            var result = JsonSerializer.Serialize(resumes);
-            Console.WriteLine("result is \n" + result);
-            return resumes == null ? NotFound() : Ok(result);
+            //var result = JsonSerializer.Serialize(resumes);
+            Console.WriteLine("result is \n" + resumes);
+            return resumes == null ? NotFound() : Ok(resumes);
         }
 
 
         // gets all resumes from a user along with their stats
-        [HttpGet("getAllResumeStats/{uid}")]
-        public async Task<IActionResult> GetAllResumeStats(string uid, CancellationToken cancellationToken)
+        [HttpGet("getAllResumeStats"/*/{uid}"*/)]
+        public async Task<IActionResult> GetAllResumeStats(/*string uid,*/ CancellationToken cancellationToken)
         {
-            var res = Guid.TryParse(uid, out var userId);
-            if (res == false)
+            //var res = Guid.TryParse(uid, out var userId);
+            //if (res == false)
+            //{
+            //    return BadRequest();
+            //}
+
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
             {
-                return BadRequest();
+                // what this checks is almost definitely going to need to be changed when guests are implemented
+                Console.WriteLine("no user logged in, guests won't be able to own Resumes. using seed account while testing");
+                // USING SEED USER FOR TESTING
+                var user = await _dbContext.Users
+                .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+                if (user is null)
+                {
+                    // this can probably be the result of this after we have no need for the seed user
+                    return BadRequest("Must be logged in to view Resume Stats.");
+                }
+                userId = user.Id;
             }
+
             // get list of resumes
             var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(userId)).ToList();
 
@@ -173,8 +210,8 @@ namespace ResumeSwipingApp.Server.Controllers
                     Stats = stats });
             }
 
-            var result = JsonSerializer.Serialize(allResumeStats);
-            return Ok(result);
+            //var result = JsonSerializer.Serialize(allResumeStats);
+            return Ok(allResumeStats);
         }
 
 
