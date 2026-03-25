@@ -12,8 +12,8 @@ export class NoResumeAvailableError extends Error {
 
 class ResumeManagementService {
     static async fetchAllResumeStats(): Promise<ResumeStats[]> {
-        const summaries = await apiFetch<ResumeSummaryDto[]>(`/api/stats`);
-
+        const summaries = await apiFetch<ResumeSummaryDto[]>(`/api/stats/getAllResumeStats`);
+        console.log(summaries);
         return summaries.map((s) => ({
             id: s.id,
             fileName: s.fileName,
@@ -60,7 +60,8 @@ class ResumeManagementService {
 
     static async downloadRandomResume(): Promise<{ id: string; blob: Blob }> {
         try {
-            const { id } = await apiFetch<{ id: string }>(`/api/resumes/random`);
+            const { id } = await apiFetch<{ id: string }>(`/api/resumes/randomNew`);
+
             const blob = await this.downloadResume(id);
             return { id, blob };
         } catch (error) {

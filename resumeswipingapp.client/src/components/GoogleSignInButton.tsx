@@ -15,7 +15,12 @@ function GoogleSignInButton({ onSuccess, onError }: GoogleSignInButtonProps) {
     const idToken = response?.credential ?? null;
     if (idToken) {
       await AuthService.signInWithGoogle(idToken);
-      onSuccess();
+        onSuccess();
+        // log user in on the server, creating new account if not pre-existing
+        // need to somehow store the ID in res globally?
+        const res = await AuthService.login(idToken);
+        console.log("login result - " + res);
+        onSuccess();
     } else {
       handleError();
     }
