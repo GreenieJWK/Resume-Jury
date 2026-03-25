@@ -156,25 +156,9 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             //get a random resume from _dbContext.Resumes
-            //var resume = await _dbContext.Resumes
-            //    .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId)) // where no feedback for the resume has been given by the user
-            //    .OrderBy(r => Guid.NewGuid())
-            //    .Select(r => r.Id) // Only selecting the resume ID to be used with /download/{id}
-            //    .FirstOrDefaultAsync(cancellationToken);
-
-
-            //if (resume == Guid.Empty)
-            //{
-            //    Console.WriteLine("no resumes available");
-            //    return NotFound("No resumes available.");
-            //}
-            //Console.WriteLine("resume picked = " + resume);
-            //return Ok(resume);
-
-            //get a random resume from _dbContext.Resumes
             var resume = await _dbContext.Resumes
                 .OrderBy(r => Guid.NewGuid())
-                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId)) // where no feedback for the resume has been given by the user
+                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId) && (r.UserId != userId)) // where not owned by and no feedback for the resume has been given by the user
                 .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
                 .FirstOrDefaultAsync(cancellationToken);
 
