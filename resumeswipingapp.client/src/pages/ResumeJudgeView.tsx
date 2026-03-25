@@ -3,6 +3,7 @@ import { useResumeJudge } from '../hooks/useResumeJudge';
 import { pdfjs, Document, Page } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
+import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -18,6 +19,8 @@ const ResumeJudgeView = () => {
         loadNextResume,
         submitFeedback,
     } = useResumeJudge();
+
+    const { selectedNocCode } = useSelectedNocCode();
 
     // Do not call Date.now() during render to satisfy the react-hooks/purity rule.
     // Initialize the value on mount and update when a new resume is loaded.
@@ -46,7 +49,7 @@ const ResumeJudgeView = () => {
         const pdfViewer = document.getElementById("pdfViewer");
         if (pdfViewer == null) return;
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
-        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
+        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100;
 
         await submitFeedback({
             resumeId,
@@ -71,7 +74,6 @@ const ResumeJudgeView = () => {
         if (pdfViewer == null) return;
         if (pdfViewer.scrollTop > scrollDistanceRef.current) {
             scrollDistanceRef.current = pdfViewer.scrollTop;
-
         }
     }
 
@@ -140,6 +142,9 @@ const ResumeJudgeView = () => {
                         Pass
                     </button>
                 </div>
+                <p className="mt-2 mb-0">
+                <strong>Filtering NOC code:</strong> {selectedNocCode ?? 'None'}
+            </p>
             </div>
         </div>
     );
