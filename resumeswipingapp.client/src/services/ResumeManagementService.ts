@@ -58,9 +58,9 @@ class ResumeManagementService {
         });
     }
 
-    static async downloadRandomResume(): Promise<{ id: string; blob: Blob }> {
+    static async downloadRandomResume(category: string|null): Promise<{ id: string; blob: Blob }> {
         try {
-            const { id } = await apiFetch<{ id: string }>(`/api/resumes/random`);
+            const { id } = await apiFetch<{ id: string }>(`/api/resumes/random/${category}`);
             const blob = await this.downloadResume(id);
             return { id, blob };
         } catch (error) {

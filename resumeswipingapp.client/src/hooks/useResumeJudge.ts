@@ -33,12 +33,14 @@ export function useResumeJudge() {
     // This function loads the next resume for judgment by fetching a random resume from the server,
     // creating an object URL for it, and updating the state accordingly.
     // It also handles errors and manages the busy state.
-    const loadNextResume = useCallback(async () => {
+    const loadNextResume = useCallback(async (category: string|null) => {
         setIsBusy(true);
         setLastError(null);
 
         try {
-            const { id, blob } = await ResumeManagementService.downloadRandomResume();
+            if (category == '')
+                category = '0'
+            const { id, blob } = await ResumeManagementService.downloadRandomResume(category);
             const objectUrl = URL.createObjectURL(blob);
 
             revokeCurrentObjectUrl();

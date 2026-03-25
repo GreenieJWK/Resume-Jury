@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useResumeJudge } from '../hooks/useResumeJudge';
 import { pdfjs, Document, Page } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -29,17 +29,20 @@ const ResumeJudgeView = () => {
     }, []);
 
     const scrollDistanceRef = useRef<number>(0);
+    const [category, setCategory] = useState<string | null>('');
 
     useEffect(() => {
-        void loadNextResume();
+        void loadNextResume(category);
     }, [loadNextResume]);
 
     useEffect(() => {
         if (resumeId) {
             viewStartedAtRef.current = Date.now();
             scrollDistanceRef.current = 0;
+
         }
     }, [resumeId]);
+
 
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
@@ -54,8 +57,7 @@ const ResumeJudgeView = () => {
             viewDuration: viewDurationSeconds,
             viewDistance: scrollPercent,
         });
-
-        await loadNextResume();
+        await loadNextResume(category);
     };
 
     const handleDownload = () => {
@@ -75,8 +77,17 @@ const ResumeJudgeView = () => {
         }
     }
 
+
     return (
         <div className="container py-4">
+            <input type="text" id="category"
+            value={category as string}
+            onChange={(e) => {
+                const val = e.target.value;
+                setCategory(val);
+              }
+            }
+            placeholder="Job Category" />
                 <div className="col-12 col-md-10 col-lg-8">
                     {resumeUrl ? (
                         <>
@@ -109,7 +120,11 @@ const ResumeJudgeView = () => {
                         <div className="alert alert-info text-center py-4 mb-0">
                             <h5 className="mb-2">No resumes to review</h5>
                             <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
-                            <button className="btn btn-outline-primary" onClick={() => void loadNextResume()}>
+                                <button className="btn btn-outline-primary" onClick={() => {
+                                    loadNextResume(category)
+                                    console.log('Category: ' + category)
+                                    }
+                                }>
                                 Check again
                             </button>
                         </div>
