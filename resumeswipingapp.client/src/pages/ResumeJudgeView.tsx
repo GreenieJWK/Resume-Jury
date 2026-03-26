@@ -34,7 +34,7 @@ const ResumeJudgeView = () => {
     const scrollDistanceRef = useRef<number>(0);
 
     useEffect(() => {
-        void loadNextResume();
+        void loadNextResume(selectedNocCode);
     }, [loadNextResume]);
 
     useEffect(() => {
