@@ -60,7 +60,7 @@ const ResumeJudgeView = () => {
             viewDuration: viewDurationSeconds,
             viewDistance: scrollPercent,
         });
-        await loadNextResume(category);
+        await loadNextResume(selectedNocCode);
     };
 
     const handleDownload = () => {
@@ -81,7 +81,7 @@ const ResumeJudgeView = () => {
 
 
     return (
-        <div className="container py-4">
+        {/*<div className="container py-4">
             <input type="text" id="category"
             value={category as string}
             onChange={(e) => {
@@ -89,7 +89,7 @@ const ResumeJudgeView = () => {
                 setCategory(val);
               }
             }
-            placeholder="Job Category" />
+            placeholder="Job Category" />*/}
                 <div className="col-12 col-md-10 col-lg-8">
                     {resumeUrl ? (
                         <>
@@ -123,8 +123,8 @@ const ResumeJudgeView = () => {
                             <h5 className="mb-2">No resumes to review</h5>
                             <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
                                 <button className="btn btn-outline-primary" onClick={() => {
-                                    loadNextResume(category)
-                                    console.log('Category: ' + category)
+                                    loadNextResume(selectedNocCode)
+                                    console.log('Selected NOC code: ' + selectedNocCode)
                                     }
                                 }>
                                 Check again

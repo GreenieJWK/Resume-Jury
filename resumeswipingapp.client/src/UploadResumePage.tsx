@@ -1,34 +1,27 @@
-import { useState } from 'react';
-import UploadModal from './UploadModal';
-import ResumeDetail from './components/ResumeDetail'
-import { apiFetch } from "./utils/api";
-import type  ResumeStats  from './types/resume-stats'
-
-
-
-
 
 const UploadResumePage = () => {
   
 
     const [showUpload, setShowUpload] = useState(false);
     const [resumeID, setResumeId] = useState<string | null>();
-    const [uploadedResume, setuploadedResume] = useState<ResumeStats>();
+    const [uploadedResume, setuploadedResume] = useState<ResumeStats[]>([]);
+    const [loading, setLoading] = useState(true);
 
 
-    // set the resumeID to use later
+
     const handleSentResumeID = (resume: string) => {
         setResumeId(resume);
+       
     };
 
-    //get the uploaded resume's stats by id
     const getUploadedResume = async () =>
     {
         
-        
             try {
-                const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
+                const resume = await apiFetch<ResumeStats[]>(`/api/stats/${resumeID}`);
                 setuploadedResume(resume);
+                console.log(uploadedResume[0].totalView);
+                setLoading(false);
             }
             catch (error) {
                 console.error("Error fetching resume stats from upload page:", error);
@@ -41,7 +34,6 @@ const UploadResumePage = () => {
         
     }
 
-    //when the modal is closed do this
     const handleModalClose = () =>
     {
         setShowUpload(false);
@@ -69,10 +61,20 @@ const UploadResumePage = () => {
             </li>
 
            
- 
+            <div className="row g-2">
+                {uploadedResume.map((resume) => (
+                    <div className="col-12 col-md-6" key={resume.id}>
+                        <ResumeDetail {...resume}/>
+                    </div>
+                ))}
+            </div>
+      
         </>
 
     );
 }
 export default UploadResumePage;
+
+
+
 
