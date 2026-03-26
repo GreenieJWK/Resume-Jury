@@ -81,8 +81,8 @@ const ResumeJudgeView = () => {
 
 
     return (
-        {/*<div className="container py-4">
-            <input type="text" id="category"
+        <div className="container py-4">
+            {/*<input type="text" id="category"
             value={category as string}
             onChange={(e) => {
                 const val = e.target.value;
