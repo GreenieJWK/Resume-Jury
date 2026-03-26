@@ -4,6 +4,7 @@
 // Provides a button to display the PDF in a new tab.
 
 import React, { useEffect, useState } from 'react';
+import ResumeManagementService from '../services/ResumeManagementService';
 
 interface ResumeDisplayProps {
     resumeId: string;
@@ -11,14 +12,7 @@ interface ResumeDisplayProps {
 
 async function downloadResume(resumeId: string): Promise<string | undefined> {
     try {
-        const response = await fetch(`/api/resumes/download/${resumeId}`);
-
-        if (!response.ok) {
-            console.error('Failed to download resume:', response.statusText);
-            return undefined;
-        }
-
-        const blob = await response.blob();
+        const blob = await ResumeManagementService.downloadResume(resumeId);
         return URL.createObjectURL(blob);
     } catch (error) {
         console.error('Error downloading resume:', error);

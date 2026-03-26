@@ -8,8 +8,8 @@ interface LoginModalProps {
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-    const handleGoogleSignInSuccess = (credentialResponse: any) => {
-        console.log('Google Sign In Success:', credentialResponse);
+    const handleGoogleSignInSuccess = (_idToken: string) => {
+        window.dispatchEvent(new Event('auth-changed'));
         onClose();
     };
 

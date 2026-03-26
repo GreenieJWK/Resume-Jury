@@ -1,0 +1,124 @@
+// The component that allows users to search and select a NOC classification code.
+// The selected NOC code can be used as a filter for the resume swiping/judging process.
+// The value is saved via context and can be accessed in the ResumeJudgeView to filter the resumes accordingly.
+
+import { useState, type FormEvent } from 'react';
+import type { NocClassificationSearchResultDto } from '../types/noc-classification-search-result-dto';
+import NocClassificationService from '../services/NocClassificationService';
+
+type NocClassificationPickerProps = {
+    onSelectedNocCodeChange?: (nocCode: string | null) => void;
+};
+
+const NocClassificationPicker = ({ onSelectedNocCodeChange }: NocClassificationPickerProps) => {
+    const [keywords, setKeywords] = useState('');
+    const [results, setResults] = useState<NocClassificationSearchResultDto[]>([]);
+    const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+    const [selected, setSelected] = useState<NocClassificationSearchResultDto | null>(null);
+    const [isSearching, setIsSearching] = useState(false);
+
+    const handleSearch = async () => {
+        const trimmed = keywords.trim();
+        if (!trimmed) {
+            setResults([]);
+            setSelectedIndex(-1);
+            return;
+        }
+
+        setIsSearching(true);
+        try {
+            const data = await NocClassificationService.searchLevel5ByDefinition(trimmed);
+            setResults(data);
+            setSelectedIndex(data.length > 0 ? 0 : -1); // keep state aligned with visible first highlight
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        void handleSearch();
+    };
+
+    const handleSelect = () => {
+        if (selectedIndex < 0 || selectedIndex >= results.length) return;
+
+        const picked = results[selectedIndex];
+        setSelected(picked);
+        onSelectedNocCodeChange?.(picked.code);
+    };
+
+    const handleClear = () => {
+        setSelected(null);
+        setSelectedIndex(-1);
+        onSelectedNocCodeChange?.(null);
+    };
+
+    return (
+        <div className="card p-3">
+            <form className="mb-2" onSubmit={handleSearchSubmit}>
+                <div className="mb-2">
+                    <label className="form-label mb-1">Search and select the resume filter by job:</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        value={keywords}
+                        onChange={(e) => setKeywords(e.target.value)}
+                        placeholder="Enter keywords"
+                    />
+                </div>
+
+                <div className="mb-2">
+                    <button
+                        type="submit"
+                        className="btn btn-primary btn-sm"
+                        disabled={isSearching}
+                    >
+                        {isSearching ? 'Searching...' : 'Search'}
+                    </button>
+                </div>
+            </form>
+
+            <div className="mb-2">
+                <label className="form-label mb-1">Results</label>
+                <select
+                    className="form-select"
+                    size={8}
+                    value={selectedIndex >= 0 ? String(selectedIndex) : ''}
+                    onChange={(e) => setSelectedIndex(Number(e.target.value))}
+                >
+                    {results.map((item, index) => (
+                        <option key={item.code} value={index}>
+                            {item.code} - {item.title}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            <div className="mb-2">
+                <button
+                    type="button"
+                    className="btn btn-success btn-sm me-2"
+                    onClick={handleSelect}
+                    disabled={selectedIndex < 0}
+                >
+                    Select
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm"
+                    onClick={handleClear}
+                >
+                    Clear
+                </button>
+            </div>
+
+            <div>
+                <span className="fw-semibold">Selected: </span>
+                <span>{selected ? `${selected.code} - ${selected.title}` : 'None'}</span>
+            </div>
+        </div>
+    );
+};
+
+export default NocClassificationPicker;

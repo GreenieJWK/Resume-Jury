@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useResumeJudge } from '../hooks/useResumeJudge';
 import { pdfjs, Document, Page } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
+import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -19,6 +20,8 @@ const ResumeJudgeView = () => {
         submitFeedback,
     } = useResumeJudge();
 
+    const { selectedNocCode } = useSelectedNocCode();
+
     // Do not call Date.now() during render to satisfy the react-hooks/purity rule.
     // Initialize the value on mount and update when a new resume is loaded.
     const viewStartedAtRef = useRef<number>(0);
@@ -29,24 +32,27 @@ const ResumeJudgeView = () => {
     }, []);
 
     const scrollDistanceRef = useRef<number>(0);
+    const [category, setCategory] = useState<string | null>('');
 
     useEffect(() => {
-        void loadNextResume();
+        void loadNextResume(selectedNocCode);
     }, [loadNextResume]);
 
     useEffect(() => {
         if (resumeId) {
             viewStartedAtRef.current = Date.now();
             scrollDistanceRef.current = 0;
+
         }
     }, [resumeId]);
+
 
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
         const pdfViewer = document.getElementById("pdfViewer");
         if (pdfViewer == null) return;
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
-        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100
+        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100;
 
         await submitFeedback({
             resumeId,
@@ -54,8 +60,7 @@ const ResumeJudgeView = () => {
             viewDuration: viewDurationSeconds,
             viewDistance: scrollPercent,
         });
-
-        await loadNextResume();
+        await loadNextResume(selectedNocCode);
     };
 
     const handleDownload = () => {
@@ -71,12 +76,20 @@ const ResumeJudgeView = () => {
         if (pdfViewer == null) return;
         if (pdfViewer.scrollTop > scrollDistanceRef.current) {
             scrollDistanceRef.current = pdfViewer.scrollTop;
-
         }
     }
 
+
     return (
         <div className="container py-4">
+            {/*<input type="text" id="category"
+            value={category as string}
+            onChange={(e) => {
+                const val = e.target.value;
+                setCategory(val);
+              }
+            }
+            placeholder="Job Category" />*/}
                 <div className="col-12 col-md-10 col-lg-8">
                     {resumeUrl ? (
                         <>
@@ -109,7 +122,11 @@ const ResumeJudgeView = () => {
                         <div className="alert alert-info text-center py-4 mb-0">
                             <h5 className="mb-2">No resumes to review</h5>
                             <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
-                            <button className="btn btn-outline-primary" onClick={() => void loadNextResume()}>
+                                <button className="btn btn-outline-primary" onClick={() => {
+                                    loadNextResume(selectedNocCode)
+                                    console.log('Selected NOC code: ' + selectedNocCode)
+                                    }
+                                }>
                                 Check again
                             </button>
                         </div>
@@ -140,6 +157,9 @@ const ResumeJudgeView = () => {
                         Pass
                     </button>
                 </div>
+                <p className="mt-2 mb-0">
+                <strong>Filtering NOC code:</strong> {selectedNocCode ?? 'None'}
+            </p>
             </div>
         </div>
     );

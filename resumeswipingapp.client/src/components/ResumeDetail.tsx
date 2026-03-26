@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type ResumeStats from "../types/resume-stats";
 import { useFileManagement } from "../hooks/useFileManagement";
+import ResumeManagementService from "../services/ResumeManagementService";
 
 interface ResumeDetailProps extends ResumeStats {
     onDelete?: (id: string) => void;
@@ -48,18 +49,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
         setError(null);
 
         try {
-            const response = await fetch(`/api/resumes/${id}/friendly-name`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ friendlyName: editedName }),
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to update friendly name');
-            }
-
+            await ResumeManagementService.updateResumeFriendlyName(id, editedName);
             setCurrentFriendlyName(editedName);
             setIsEditing(false);
         } catch (err) {
@@ -83,15 +73,8 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
         setError(null);
 
         try {
-            const response = await fetch(`/api/resumes/${id}`, {
-                method: 'DELETE',
-            });
+            await ResumeManagementService.deleteResume(id);
 
-            if (!response.ok) {
-                throw new Error('Failed to delete resume');
-            }
-
-            // Call the onDelete callback if provided
             if (onDelete) {
                 onDelete(id);
             }
