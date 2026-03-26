@@ -1,8 +1,9 @@
-import React, { type ChangeEvent, useState } from 'react';
+import React, { type ChangeEvent, useState} from 'react';
 import Modal from './components/Modal';
 import ResumeManagementService from './services/ResumeManagementService';
-import { resume } from 'react-dom/server';
-
+import ResumeDetail from './components/ResumeDetail'
+import type ResumeStats from './types/resume-stats'
+import { apiFetch } from "./utils/api";
 
 
 interface UploadModalProps {
@@ -18,7 +19,31 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     const [resumeID, setResumeID] = useState<string | null>(null);
     const [resumeURL, setResumeURL] = useState<string | null>(null);
+    const [uploadedResume, setuploadedResume] = useState<ResumeStats>();
 
+    const handleClose = () => {
+        setResumeID(null);
+        onClose();
+    }
+
+    const getUploadedResume = async () => {
+
+
+        try {
+            if (resumeID) {
+                const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
+                setuploadedResume(resume);
+            }
+           
+        }
+        catch (error) {
+            console.error("Error fetching resume stats from upload page:", error);
+            console.log(resumeID?.toString());
+
+        }
+    }
+
+    //when resume is inputed 
     const handleInputedResume = (input: ChangeEvent<HTMLInputElement>) => {
         const files = input.target.files;
         if (files) {
@@ -29,10 +54,10 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
         };
     };
 
+    // upload the resume to database if we have a file
     const uploadResume = async () =>
     {
         if (resumeFile != null) {
-
 
             try {
                 const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
@@ -40,13 +65,20 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
                 setResumeID(uploadedResumeID.id);
                 uploadedResumeId(uploadedResumeID.id);
             }
+
             catch {
                 console.log("Upload Failed - Resume Upload Page");
                 setResumeID(null);
             }
+
+            finally {
+                getUploadedResume();
+            }
         }
            
-        }
+    }
+
+   
 
   
    
@@ -55,7 +87,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
         <>
 
-            <Modal isOpen={isOpen} onClose={onClose}>
+            <Modal isOpen={isOpen} onClose={handleClose}>
                 <label id="dropArea">
                     Select a file
                     <input id='fileUpload' type='file' onChange={handleInputedResume}></input>
@@ -65,6 +97,14 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
                 <div id="uploadedResume">
                     {resumeURL && <embed id="pdfView" className="pdfViewer" src={resumeURL} type="application/pdf" />}
+                </div>
+
+                <div className="row g-2">
+                    {uploadedResume &&
+                        <div className="col-12 col-md-6">
+                            <ResumeDetail {...uploadedResume} />
+                        </div>
+                    }
                 </div>
             </Modal>
 

@@ -106,12 +106,12 @@ namespace ResumeSwipingApp.Server.Controllers
         {
             var query = _dbContext.Resumes.AsQueryable();
             
-            if (category != "0")
-            {
-                var filteredNocList = NocSearchService.SearchByDefinitionAsync(category).Result;
-                var ids = filteredNocList.Select(n => n.Id as int?).ToList();
-                query = query.Where(r => ids.Contains(r.NocId));
-            }
+            //if (category != "0")
+            //{
+            //    var filteredNocList = NocSearchService.SearchByDefinitionAsync(category).Result;
+            //    var ids = filteredNocList.Select(n => n.Id as int?).ToList();
+            //    query = query.Where(r => ids.Contains(r.NocId));
+            //}
             
 
             //get a random resume from _dbContext.Resumes
