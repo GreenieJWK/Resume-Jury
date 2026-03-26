@@ -13,7 +13,7 @@ const UploadResumePage = () => {
 
     const [showUpload, setShowUpload] = useState(false);
     const [resumeID, setResumeId] = useState<string | null>();
-    const [uploadedResume, setuploadedResume] = useState<ResumeStats[]>([]);
+    const [uploadedResume, setuploadedResume] = useState<ResumeStats>();
     const [loading, setLoading] = useState(true);
 
 
@@ -26,10 +26,11 @@ const UploadResumePage = () => {
     const getUploadedResume = async () =>
     {
         
+        
             try {
-                const resume = await apiFetch<ResumeStats[]>(`/api/stats/${resumeID}`);
+                const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
                 setuploadedResume(resume);
-                console.log(uploadedResume[0].totalView);
+                console.log(uploadedResume.totalView);
                 setLoading(false);
             }
             catch (error) {
@@ -71,11 +72,11 @@ const UploadResumePage = () => {
 
            
             <div className="row g-2">
-                {uploadedResume.map((resume) => (
-                    <div className="col-12 col-md-6" key={resume.id}>
-                        <ResumeDetail {...resume}/>
+                {uploadedResume &&
+                    <div className="col-12 col-md-6">
+                        <ResumeDetail {...uploadedResume} />
                     </div>
-                ))}
+                }
             </div>
       
         </>
