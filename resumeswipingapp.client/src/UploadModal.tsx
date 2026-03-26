@@ -71,8 +71,6 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
                 setResumeID(uploadedResumeID.id);
                 uploadedResumeId(uploadedResumeID.id);
-                getUploadedResume();
-                console.log("Uploaded");
             }
 
             catch {
@@ -81,7 +79,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
             }
 
             finally {
-              //getUploadedResume();
+              getUploadedResume();
             }
         }
            
