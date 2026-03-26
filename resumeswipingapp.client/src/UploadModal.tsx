@@ -5,7 +5,6 @@ import ResumeDetail from './components/ResumeDetail'
 import type ResumeStats from './types/resume-stats'
 import { apiFetch } from "./utils/api";
 
-
 interface UploadModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -19,20 +18,28 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     const [resumeID, setResumeID] = useState<string | null>(null);
     const [resumeURL, setResumeURL] = useState<string | null>(null);
-    const [uploadedResume, setuploadedResume] = useState<ResumeStats>();
+    const [uploadedResume, setuploadedResume] = useState<ResumeStats | null>(null);
 
-    const handleClose = () => {
+    const resetUseSates = () =>
+    {
+        setResumeFile(null);
         setResumeID(null);
+        setResumeURL(null);
+        setuploadedResume(null);
         onClose();
     }
 
+
+    // get the uploaded resume by its id
     const getUploadedResume = async () => {
 
 
         try {
+
             if (resumeID) {
                 const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
                 setuploadedResume(resume);
+                console.log(resumeID);
             }
            
         }
@@ -72,7 +79,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
             }
 
             finally {
-                getUploadedResume();
+              getUploadedResume();
             }
         }
            
@@ -87,14 +94,14 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
         <>
 
-            <Modal isOpen={isOpen} onClose={handleClose}>
+            <Modal isOpen={isOpen} onClose={resetUseSates}>
                 <label id="dropArea">
                     Select a file
                     <input id='fileUpload' type='file' onChange={handleInputedResume}></input>
                 </label>
-
-                <button className="uploadButton btn btn-primary" onClick={uploadResume}>Upload</button>
-
+                <div className="mb-2">
+                    <button className="uploadButton btn btn-primary" onClick={uploadResume}></button>
+                </div>
                 <div id="uploadedResume">
                     {resumeURL && <embed id="pdfView" className="pdfViewer" src={resumeURL} type="application/pdf" />}
                 </div>
