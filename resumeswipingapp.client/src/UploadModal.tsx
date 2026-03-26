@@ -1,6 +1,7 @@
 import React, { type ChangeEvent, useState } from 'react';
 import Modal from './components/Modal';
-import {useFileManagement} from './hooks/useFileManagement';
+import ResumeManagementService from './services/ResumeManagementService';
+import { resume } from 'react-dom/server';
 
 
 
@@ -11,44 +12,43 @@ interface UploadModalProps {
 }
 
 const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResumeId }) => {
-    const {
-        selectedFile,
-        isBusy,
-        selectFile,
-        uploadSelectedResume,
-    } = useFileManagement();
 
+  
 
-
-    const [resumeURL, setResumeURL] = useState<string | null>(null);
+    const [resumeFile, setResumeFile] = useState<File | null>(null);
     const [resumeID, setResumeID] = useState<string | null>(null);
+    const [resumeURL, setResumeURL] = useState<string | null>(null);
 
     const handleInputedResume = (input: ChangeEvent<HTMLInputElement>) => {
         const files = input.target.files;
         if (files) {
             const resume = files[0];
-            selectFile(resume);
-            const url = URL.createObjectURL(resume);
-            setResumeURL(url);
+            const resumeURL = URL.createObjectURL(resume);
+            setResumeURL(resumeURL);
+            setResumeFile(resume);
         };
     };
 
     const uploadResume = async () =>
     {
-        if (selectedFile && !isBusy) {
+        if (resumeFile != null) {
+
+
             try {
-                const uploadedResumeID = await uploadSelectedResume();
+                const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
 
                 setResumeID(uploadedResumeID.id);
+                uploadedResumeId(uploadedResumeID.id);
             }
-            catch{
+            catch {
                 console.log("Upload Failed - Resume Upload Page");
                 setResumeID(null);
             }
-           
+        }
            
         }
-    }
+
+  
    
 
     return (

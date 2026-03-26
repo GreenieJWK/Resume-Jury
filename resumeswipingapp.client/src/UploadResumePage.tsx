@@ -1,8 +1,9 @@
 import { useState, useCallback } from 'react';
 import UploadModal from './UploadModal';
 import ResumeDetail from './components/ResumeDetail'
-import ResumeManagementService from "./services/ResumeManagementService";
-import type ResumeStats from './types/resume-stats'
+import { ApiError, apiFetch } from "./utils/api";
+import type  ResumeStats  from './types/resume-stats'
+import { resume } from 'react-dom/server';
 
 
 
@@ -12,28 +13,46 @@ const UploadResumePage = () => {
 
     const [showUpload, setShowUpload] = useState(false);
     const [resumeID, setResumeId] = useState<string | null>();
-    const [resume, setResume] = useState<ResumeStats>();
+    const [uploadedResume, setuploadedResume] = useState<ResumeStats[]>([]);
+    const [loading, setLoading] = useState(true);
 
 
 
-    const handleSentResumeID = useCallback((resume: string) => {
+    const handleSentResumeID = (resume: string) => {
         setResumeId(resume);
        
-    }, []);
+    };
 
     const getUploadedResume = async () =>
     {
-        if (resumeID != null) {
-            const uploadedResume = await ResumeManagementService.downloadResume(resumeID);
-            setResume(uploadedResume);
-        }
+        
+            try {
+                const resume = await apiFetch<ResumeStats[]>(`/api/stats/${resumeID}`);
+                setuploadedResume(resume);
+                console.log(uploadedResume[0].totalView);
+                setLoading(false);
+            }
+            catch (error) {
+                console.error("Error fetching resume stats from upload page:", error);
+                console.log(resumeID?.toString());
+               
+            }
+            finally {
+                setShowUpload(false);
+            }
+        
     }
-    getUploadedResume();
+
+    const handleModalClose = () =>
+    {
+        setShowUpload(false);
+        getUploadedResume();
+    }
 
     return (
 
         <>
-            <UploadModal isOpen={showUpload} onClose={() => setShowUpload(false)} uploadedResumeId={handleSentResumeID}>
+            <UploadModal isOpen={showUpload} onClose={handleModalClose} uploadedResumeId={handleSentResumeID}>
 
             </UploadModal>
 
@@ -51,9 +70,13 @@ const UploadResumePage = () => {
             </li>
 
            
-                <div className="col-12 col-md-6" key={resume.id}>
-                    <ResumeDetail {...resume} onDelete={handleDeleteResume} />
-                </div>
+            <div className="row g-2">
+                {uploadedResume.map((resume) => (
+                    <div className="col-12 col-md-6" key={resume.id}>
+                        <ResumeDetail {...resume}/>
+                    </div>
+                ))}
+            </div>
       
         </>
 
