@@ -120,13 +120,13 @@ const ResumeJudgeView = () => {
                     )}
             </div>
 
-            {lastError && (
-                <div className="row justify-content-center mb-3">
-                    <div className="col-12 col-md-10 col-lg-8">
-                        <div className="alert alert-warning mb-0">{lastError}</div>
-                    </div>
-                </div>
-            )}
+                    {lastError && (
+                        <div className="row justify-content-center mb-3">
+                            <div className="col-12">
+                                <div className="alert alert-warning mb-0">{lastError}</div>
+                            </div>
+                        </div>
+                    )}
 
             <div className="row justify-content-center">
                 <div className="col-auto">
