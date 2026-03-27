@@ -1,4 +1,4 @@
-import { authenticatedFetch } from '../utils/api';
+import { apiFetch } from '../utils/api';
 
 export type SubmitFeedbackRequest = {
     resumeId: string;
@@ -9,7 +9,7 @@ export type SubmitFeedbackRequest = {
 
 class FeedbackService {
     static async submit(input: SubmitFeedbackRequest): Promise<void> {
-        await authenticatedFetch('/api/feedback/submit', {
+        await apiFetch('/api/feedback/submit', {
             method: 'POST',
             body: JSON.stringify({
                 ResumeId: input.resumeId,

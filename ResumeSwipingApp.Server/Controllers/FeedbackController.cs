@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
 using System.Text.Json;
@@ -9,7 +10,8 @@ namespace ResumeSwipingApp.Server.Controllers
     // DTO class for receiving the data to create a feedback entry.
     // using this instead of linking it as a complete Feedback model due to
     // javascript not having an equivalent data type for TimeSpan.
-    // TODO: add UserID as a member of this class when user logins are integrated
+    // which doesn't matter anymore since we started using numerical types
+    // but refactoring this Dto out isn't necessary
     public class FeedbackDto
     {
         public Guid ResumeId { get; set; }
@@ -23,6 +25,7 @@ namespace ResumeSwipingApp.Server.Controllers
     public class FeedbackController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
+        private UserHelper userService = new UserHelper(dbContext);
 
         // Submit feedback for a resume to the database
         // recieves ResumeID, UserID, Toss/Pass, ViewDuration, and ViewDistance, in a FeedbackDto object
@@ -33,14 +36,31 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpPost("submit")]
         public async Task<IActionResult> Submit([FromBody] FeedbackDto data, CancellationToken cancellationToken)
         {
-            var user = await _dbContext.Users
+            //var user = await _dbContext.Users
+            //    .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+            //if (user is null)
+            //{
+            //    return Problem(
+            //        detail: "Test user was not found. Ensure DevDataSeeder runs in Development.",
+            //        statusCode: StatusCodes.Status500InternalServerError);
+            //}
+
+            // get Id of the user
+            var uid = userService.FindUser(User);
+            if (uid == null || uid == Guid.Empty) {
+                // this check is almost definitely going to be changed when guests are implemented
+                Console.WriteLine("no user logged in, using seed account until guests are implemented");
+                var user = await _dbContext.Users
                 .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
 
-            if (user is null)
-            {
-                return Problem(
-                    detail: "Test user was not found. Ensure DevDataSeeder runs in Development.",
-                    statusCode: StatusCodes.Status500InternalServerError);
+                if (user is null)
+                {
+                    return Problem(
+                        detail: "Shared development user was not found. Ensure DevDataSeeder runs in Development.",
+                        statusCode: StatusCodes.Status500InternalServerError);
+                }
+                uid = user.Id;
             }
 
             var resumeExists = await _dbContext.Resumes
@@ -55,7 +75,7 @@ namespace ResumeSwipingApp.Server.Controllers
             {
                 Id = Guid.NewGuid(),
                 ResumeId = data.ResumeId,
-                JudgingUserId = user.Id,
+                JudgingUserId = uid,
                 IsLiked = data.Opinion,
                 ViewingDuration = data.ViewDuration,
                 ViewingDistance = data.ViewDistance,

@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
+using ResumeSwipingApp.Server.Services;
 using System.Reflection;
 
 // Server Design:
@@ -68,6 +70,59 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+// Cookie authentication scheme used by AuthController when calling HttpContext.SignInAsync.
+// Client posts Google ID token to /api/auth/google-sign-in.
+// Server validates token and issues auth cookie.
+// Browser sends cookie automatically on later API calls (with credentials: "include").
+// UseAuthentication() reads cookie and builds HttpContext.User.
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        // __Host- prefix hardens cookie scope: Secure + Path=/ + no Domain.
+        options.Cookie.Name = "__Host-ResumeSwipingAuth";
+
+        // HttpOnly prevents JavaScript access; mitigates token theft via XSS.
+        options.Cookie.HttpOnly = true;
+
+        // Always require HTTPS for auth cookie transport.
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+        // Strict to ensure only sent in first-party context; mitigates CSRF risks.
+        options.Cookie.SameSite = SameSiteMode.Strict;
+
+        // Extends expiration during active use.
+        options.SlidingExpiration = true;
+
+        options.Events = new CookieAuthenticationEvents
+        {
+            // For APIs, return status codes instead of redirecting to login pages.
+            OnRedirectToLogin = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            },
+            OnRedirectToAccessDenied = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                }
+
+                context.Response.Redirect(context.RedirectUri);
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 // Detect build-time OpenAPI document generation host.
 var isBuildTimeOpenApiGeneration =
     string.Equals(
@@ -88,6 +143,8 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.AddInterceptors(new DeleteUserInterceptor());
 });
 
+builder.Services.AddScoped<NocClassificationSearchService>(); // Register the NOC classification search service
+
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -101,6 +158,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
@@ -108,14 +166,14 @@ app.MapControllers();
 app.MapFallbackToFile("/index.html");
 
 // Adding seed data after app creation, before app.Run()
-//if (app.Environment.IsDevelopment())
-//{
+if (app.Environment.IsDevelopment())
 // Skip DB migration/seed during build-time OpenAPI generation.
-if (!isBuildTimeOpenApiGeneration)
+//if (!isBuildTimeOpenApiGeneration)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+    await NocCsvImporter.ImportAsync(db);
     await DevDataSeeder.SeedAsync(db);
 }
 

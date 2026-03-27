@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using ResumeSwipingApp.Server.Services;
+using System.Linq;
+using System.Net;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
@@ -10,6 +15,7 @@ namespace ResumeSwipingApp.Server.Controllers
     public class ResumesController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
+        private UserHelper userService = new UserHelper(dbContext);
 
         // Upload resume
         // check if a file isn't a null
@@ -33,15 +39,21 @@ namespace ResumeSwipingApp.Server.Controllers
             //COMMENT OUT WHEN CREATING NEW USER, UNCOMMENT TO GET USER
             //var user = await _dbContext.Users.SingleAsync(cancellationToken);
 
-            // USING SEED USER FOR TESTING
-            var user = await _dbContext.Users
+            var uid = userService.FindUser(User);
+            if (uid == null || uid == Guid.Empty)
+            {
+                // what this checks is almost definitely going to need to be changed when guests are implemented
+                Console.WriteLine("no user logged in, guests won't be able to upload. using seed account while testing");
+                // USING SEED USER FOR TESTING
+                var user = await _dbContext.Users
                 .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
 
-            if (user is null)
-            {
-                return Problem(
-                    detail: "Shared development user was not found. Ensure DevDataSeeder runs in Development.",
-                    statusCode: StatusCodes.Status500InternalServerError);
+                if (user is null)
+                {
+                    // this can probably be the result of this after we have no need for the seed user
+                    return BadRequest("Must be logged in to upload Resumes.");
+                }
+                uid = user.Id;
             }
 
             await using var memoryStream = new MemoryStream();
@@ -56,7 +68,7 @@ namespace ResumeSwipingApp.Server.Controllers
                     : file.ContentType,
                 Size = file.Length,
                 Data = memoryStream.ToArray(),
-                UserId = user.Id,
+                UserId = (Guid)uid, // cast to non-nullable Guid, should never be null here
                 UploadedAt = DateTimeOffset.UtcNow
             };
 
@@ -89,13 +101,23 @@ namespace ResumeSwipingApp.Server.Controllers
 
         // Random
         // Get a random resume
-        [HttpGet("random")]
-        public async Task<IActionResult> Random(CancellationToken cancellationToken)
+        [HttpGet("random/{category}")]
+        public async Task<IActionResult> Random(string category, CancellationToken cancellationToken)
         {
+            var query = _dbContext.Resumes.AsQueryable();
+            
+            //if (category != "0")
+            //{
+            //    var filteredNocList = NocSearchService.SearchByDefinitionAsync(category).Result;
+            //    var ids = filteredNocList.Select(n => n.Id as int?).ToList();
+            //    query = query.Where(r => ids.Contains(r.NocId));
+            //}
+            
+
             //get a random resume from _dbContext.Resumes
-            var resume = await _dbContext.Resumes
+            var resume = await query
                 .OrderBy(r => Guid.NewGuid())
-                .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
+                .Select(r => new { r.Id })// Only selecting the ID to be used with /download/{id}
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (resume is null)
@@ -104,16 +126,57 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             return Ok(resume);  // Returns JSON: { "id": "..." }
-            //var resume = Directory.GetFiles("./resumes");
-
-            //if (resume is null)
-            //{
-            //    return NotFound("No resumes available.");
-            //}
-            //int selectedFile = new Random().Next(0, resume.Length);
-            //byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
-            //return File(buffer, "application/pdf");
         }
+
+
+
+        // RandomNew
+        // Get a random resume that the user hasn't given feedback to yet
+        // Created separately from the random API route so any testing not involving users isn't impacted
+        // This should replace the random API route after user accounts are completely implemented
+        [HttpGet("randomNew/{noc}")]
+        public async Task<IActionResult> RandomNew(string noc, CancellationToken cancellationToken)
+        {
+            //var res = Guid.TryParse(uid, out var userId);
+            //if (res == false)
+            //{
+            //    return BadRequest();
+            //}
+            Console.WriteLine("noc is " + noc);
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
+            {
+                // what this checks is almost definitely going to need to be changed when guests are implemented
+                Console.WriteLine("no user logged in, using seed account until guests are implemented");
+                // USING SEED USER FOR TESTING
+                var user = await _dbContext.Users
+                .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+                if (user is null)
+                {
+                    // this should be fine once guests exist, for now throw badrequest
+                    return BadRequest("no user found, guests don't exist yet. login needed for now");
+                }
+                userId = user.Id;
+            }
+
+            //get a random resume from _dbContext.Resumes
+            var resume = await _dbContext.Resumes
+                .OrderBy(r => Guid.NewGuid())
+                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId) && (r.UserId != userId) && (noc == "null" ? true : r.Noc.Code == noc)) // where not owned by and no feedback for the resume has been given by the user
+                .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (resume is null)
+            {
+                Console.WriteLine("no resumes available");
+                return NotFound("No resumes available.");
+            }
+            Console.WriteLine("resume picked = " + resume);
+            return Ok(resume);
+        }
+
+
 
         // Update friendly name
         [HttpPatch("{id}/friendly-name")]
