@@ -12,5 +12,7 @@ export interface ResumeSummaryDto {
   fileName: string;
   uploadedAt: string;
   friendlyName: string;
+  nocCode: string | null;
+  nocTitle: string | null;
   stats: StatDto;
 }

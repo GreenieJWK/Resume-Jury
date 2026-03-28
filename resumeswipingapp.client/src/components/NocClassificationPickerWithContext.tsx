@@ -2,10 +2,10 @@ import NocClassificationPicker from './NocClassificationPicker';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 
 const NocClassificationPickerWithContext = () => {
-    const { setSelectedNocCode } = useSelectedNocCode();
+    const { setSelectedNoc } = useSelectedNocCode();
 
     return (
-        <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />
+        <NocClassificationPicker onSelectedNocChange={setSelectedNoc} />
     );
 };
 
