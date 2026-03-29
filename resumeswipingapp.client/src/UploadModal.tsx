@@ -104,18 +104,18 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
                         
                         <div className="row g-2" id="uploadedResume">
                             {resumeURL && (
-                                <div className="col-12 col-md-6">
+                                <div className="col-12 col-md-6 m-2" >
                                     <div className="embed-responsive embed-responsive-21by9">
-                                        <iframe id="pdfView" className="embed-responsive-item" height="500vh" width="600vh" src={resumeURL} />
+                                        <iframe id="pdfView" className="embed-responsive-item" height="450vh" width="650vh" src={resumeURL} />
                                     </div>
                                 </div>
                             )}
 
-                        </div>
+                      
 
-                        <div className="row g-2">
+                       
                             {uploadedResume && (
-                                <div className="col-12 col-md-6">
+                                <div className="col-12 col-md-4 m-2 ms-auto">
                                     <ResumeDetail {...uploadedResume} />
                                 </div>
                             )}
