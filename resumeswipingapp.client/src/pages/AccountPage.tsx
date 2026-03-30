@@ -13,6 +13,7 @@ const AccountView = () => {
     const [user, setUser] = useState<AccountUser | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSigningOut, setIsSigningOut] = useState(false);
+    const [isDeletingAccount, setIsDeletingAccount] = useState(false);
     const [error, setError] = useState('');
     const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
 
@@ -38,7 +39,6 @@ const AccountView = () => {
             } catch (err) {
                 const message = err instanceof Error ? err.message : '';
 
-                // Treat unauthenticated as "not signed in", not as a load error.
                 if (message.includes('(401)')) {
                     setUser(null);
                     return;
@@ -74,7 +74,6 @@ const AccountView = () => {
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
 
-            // For testing: if already signed out, treat as success.
             if (message.includes('(401)')) {
                 setUser(null);
                 return;
@@ -83,6 +82,39 @@ const AccountView = () => {
             setError('Failed to sign out.');
         } finally {
             setIsSigningOut(false);
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        const confirmed = window.confirm('Delete your account? This action cannot be undone.');
+        if (!confirmed) {
+            return;
+        }
+
+        setIsDeletingAccount(true);
+        setError('');
+
+        try {
+            await authService.deleteAccount();
+            setUser(null);
+            window.dispatchEvent(new Event('auth-changed'));
+        } catch (err) {
+            const message = err instanceof Error ? err.message : '';
+
+            if (message.includes('(403)')) {
+                setError('This account cannot be deleted.');
+                return;
+            }
+
+            if (message.includes('(401)')) {
+                setUser(null);
+                window.dispatchEvent(new Event('auth-changed'));
+                return;
+            }
+
+            setError('Failed to delete account.');
+        } finally {
+            setIsDeletingAccount(false);
         }
     };
 
@@ -103,16 +135,29 @@ const AccountView = () => {
                 </>
             )}
 
-            <button
-                type="button"
-                className="btn btn-outline-danger"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
-            >
-                {isSigningOut ? 'Signing out...' : 'Sign out'}
-            </button>
+            <div className="d-flex gap-2">
+                <button
+                    type="button"
+                    className="btn btn-outline-danger"
+                    onClick={handleSignOut}
+                    disabled={isSigningOut || isDeletingAccount}
+                >
+                    {isSigningOut ? 'Signing out...' : 'Sign out'}
+                </button>
 
-            {error && <p className="text-danger">{error}</p>}
+                {user && (
+                    <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={handleDeleteAccount}
+                        disabled={isDeletingAccount || isSigningOut}
+                    >
+                        {isDeletingAccount ? 'Deleting account...' : 'Delete account'}
+                    </button>
+                )}
+            </div>
+
+            {error && <p className="text-danger mt-2">{error}</p>}
 
             <hr />
             <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />

@@ -36,6 +36,14 @@ export const authService = {
         });
     },
 
+    // Delete current user account
+    async deleteAccount(): Promise<void> {
+        await apiFetch<void>('/api/user/me', {
+            method: 'DELETE',
+            responseType: 'void'
+        });
+    },
+
     // Check authentication by querying /api/auth/me
     async isAuthenticated(): Promise<boolean> {
         try {
