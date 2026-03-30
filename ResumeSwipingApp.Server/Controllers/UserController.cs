@@ -44,6 +44,8 @@ namespace ResumeSwipingApp.Server.Controllers
                 return id == null ? NotFound() : Ok(id);
             }
             else {
+                // user exists, sync email if needed
+                await userService.SyncExistingUserEmailAsync(User, cancellationToken);
                 // returning user, returns user's Id for testing purposes
                 return Ok(uid);
             }
