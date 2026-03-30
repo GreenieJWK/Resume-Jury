@@ -99,5 +99,29 @@ namespace ResumeSwipingApp.Server.Controllers
             Console.WriteLine(result);
             return Ok(result);
         }
+
+        // Reset user's feedback history to allow rejudging resumes
+        [HttpPost("reset")]
+        public async Task<IActionResult> ResetFeedbackHistory(CancellationToken cancellationToken)
+        {
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
+            {
+                return Unauthorized("User not authenticated.");
+            }
+
+            var feedbacksToReset = await _dbContext.Feedbacks
+                .Where(f => f.JudgingUserId == userId)
+                .ToListAsync(cancellationToken);
+
+            foreach (var feedback in feedbacksToReset)
+            {
+                feedback.JudgingUserId = null;
+            }
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { feedbacksCleared = feedbacksToReset.Count });
+        }
     }
 }

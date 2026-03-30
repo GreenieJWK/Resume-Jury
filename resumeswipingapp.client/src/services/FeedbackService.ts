@@ -19,6 +19,12 @@ class FeedbackService {
             }),
         });
     }
+
+    static async resetFeedbackHistory(): Promise<{ feedbacksCleared: number }> {
+        return await apiFetch('/api/feedback/reset', {
+            method: 'POST',
+        });
+    }
 }
 
 export default FeedbackService;

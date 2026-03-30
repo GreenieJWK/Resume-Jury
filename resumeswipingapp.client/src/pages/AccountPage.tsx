@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import authService from '../services/AuthService';
+import FeedbackService from '../services/FeedbackService';
 import { apiFetch } from '../utils/api';
 import NocClassificationPicker from '../components/NocClassificationPicker';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
@@ -14,6 +15,8 @@ const AccountView = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+    const [isResettingFeedback, setIsResettingFeedback] = useState(false);
+    const [resetMessage, setResetMessage] = useState('');
     const [error, setError] = useState('');
     const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
 
@@ -118,6 +121,34 @@ const AccountView = () => {
         }
     };
 
+    const handleResetFeedback = async () => {
+        const confirmed = window.confirm('Reset your feedback history? You will be able to rejudge all resumes.');
+        if (!confirmed) {
+            return;
+        }
+
+        setIsResettingFeedback(true);
+        setError('');
+        setResetMessage('');
+
+        try {
+            const result = await FeedbackService.resetFeedbackHistory();
+            setResetMessage(`Successfully cleared ${result.feedbacksCleared} feedback records.`);
+        } catch (err) {
+            const message = err instanceof Error ? err.message : '';
+
+            if (message.includes('(401)')) {
+                setUser(null);
+                window.dispatchEvent(new Event('auth-changed'));
+                return;
+            }
+
+            setError('Failed to reset feedback history.');
+        } finally {
+            setIsResettingFeedback(false);
+        }
+    };
+
     return (
         <div>
             <h1>Account</h1>
@@ -140,24 +171,36 @@ const AccountView = () => {
                     type="button"
                     className="btn btn-outline-danger"
                     onClick={handleSignOut}
-                    disabled={isSigningOut || isDeletingAccount}
+                    disabled={isSigningOut || isDeletingAccount || isResettingFeedback}
                 >
                     {isSigningOut ? 'Signing out...' : 'Sign out'}
                 </button>
 
                 {user && (
-                    <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={handleDeleteAccount}
-                        disabled={isDeletingAccount || isSigningOut}
-                    >
-                        {isDeletingAccount ? 'Deleting account...' : 'Delete account'}
-                    </button>
+                    <>
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            onClick={handleResetFeedback}
+                            disabled={isResettingFeedback || isSigningOut || isDeletingAccount}
+                        >
+                            {isResettingFeedback ? 'Resetting...' : 'Rejudge Resumes'}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={handleDeleteAccount}
+                            disabled={isDeletingAccount || isSigningOut || isResettingFeedback}
+                        >
+                            {isDeletingAccount ? 'Deleting account...' : 'Delete account'}
+                        </button>
+                    </>
                 )}
             </div>
 
             {error && <p className="text-danger mt-2">{error}</p>}
+            {resetMessage && <p className="text-success mt-2">{resetMessage}</p>}
 
             <hr />
             <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />
