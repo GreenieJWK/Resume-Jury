@@ -64,6 +64,10 @@ public class AuthController(IConfiguration configuration) : ControllerBase
             if(User.FindFirst(ClaimTypes.Role)?.Value == "Guest")
             {
                 guestId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if(guestId == null)
+                {
+                    guestId = "";
+                }
             }
 
             // Build application identity claims from Google payload.
@@ -142,8 +146,8 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     public async Task<IActionResult> GuestSignIn()
     {
         // Build application identity claims without any google payload information
-        //var guestId = Guid.NewGuid();
-        var guestId = Guid.Parse("3761dd8d-702b-459f-9397-5329cb8cb8bc");
+        var guestId = Guid.NewGuid();
+        //var guestId = Guid.Parse("3761dd8d-702b-459f-9397-5329cb8cb8bc");
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, guestId.ToString()),

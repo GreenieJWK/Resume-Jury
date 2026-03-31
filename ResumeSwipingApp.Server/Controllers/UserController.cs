@@ -196,9 +196,8 @@ namespace ResumeSwipingApp.Server.Controllers
             var guestAccount = _dbContext.Users.Where(g => g.Id == guestId).FirstOrDefault();
             if (guestAccount != null)
             {
-                // think DeleteUserInterceptor is wiping every feedback's JudgingUserId, commented out until fixed
-                //_dbContext.Remove(guestAccount);
-                //await _dbContext.SaveChangesAsync();
+                _dbContext.Remove(guestAccount);
+                await _dbContext.SaveChangesAsync();
             }
             // remove the Guest's Id from the user's claims via RemoveGuestIdClaim()
             await RemoveGuestIdClaim();

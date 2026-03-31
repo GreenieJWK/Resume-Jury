@@ -30,10 +30,10 @@ namespace ResumeSwipingApp.Server.Controllers
         public class ResumeSummaryDto
         {
             public Guid Id { get; set; }
-            public string FileName { get; set; }
+            public string FileName { get; set; } = string.Empty;
             public DateTimeOffset UploadedAt { get; set; }
-            public string FriendlyName { get; set; }
-            public StatDto Stats { get; set; }
+            public string FriendlyName { get; set; } = string.Empty;
+            public required StatDto Stats { get; set; }
         }
 
         
