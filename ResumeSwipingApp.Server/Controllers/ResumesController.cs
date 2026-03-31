@@ -182,6 +182,7 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpPatch("{id}/friendly-name")]
         public async Task<IActionResult> UpdateFriendlyName(string id, [FromBody] UpdateFriendlyNameRequest request, CancellationToken cancellationToken)
         {
+            
             if (!Guid.TryParse(id, out var resumeGuid))
             {
                 return BadRequest("Invalid resume id.");
@@ -189,9 +190,16 @@ namespace ResumeSwipingApp.Server.Controllers
 
             var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
 
+            var userId = userService.FindUser(User);
+
             if (resume is null)
             {
                 return NotFound();
+            }
+
+            if (resume.UserId != userId)
+            {
+                return BadRequest("Invalid Access (Current User does not match resume's user).");
             }
 
             resume.FriendlyName = request.FriendlyName ?? string.Empty;
@@ -211,10 +219,18 @@ namespace ResumeSwipingApp.Server.Controllers
 
             var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
 
+            var userId = userService.FindUser(User);
+
             if (resume is null)
             {
                 return NotFound();
             }
+
+            if (resume.UserId != userId)
+            {
+                return BadRequest("Invalid Access (Current User does not match resume's user).");
+            }
+
 
             _dbContext.Resumes.Remove(resume);
             await _dbContext.SaveChangesAsync(cancellationToken);
