@@ -197,6 +197,7 @@ namespace ResumeSwipingApp.Server.Controllers
                 return NotFound();
             }
 
+            // this should check if the current user's uid matches the one attached to the resume 
             if (resume.UserId != userId)
             {
                 return BadRequest("Invalid Access (Current User does not match resume's user).");
@@ -226,6 +227,7 @@ namespace ResumeSwipingApp.Server.Controllers
                 return NotFound();
             }
 
+            // this should check if the current user's uid matches the one attached to the resume 
             if (resume.UserId != userId)
             {
                 return BadRequest("Invalid Access (Current User does not match resume's user).");
