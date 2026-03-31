@@ -14,18 +14,26 @@ namespace ResumeSwipingApp.Server.Controllers.Utilities
 
         public Guid? FindUser(ClaimsPrincipal user)
         {
-            if(user?.Identity == null)
+            if(user.Identity == null)
             {
                 // that's a problem that needs debuggin
                 // let there be crashing
-                Console.WriteLine("identity doesnt exist here");
+                Console.WriteLine("identity doesnt exist in FindUser");
             }
 
             var sub = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (sub == null)
             {
-                // user hasn't logged in with google, client should be told somehow / guest account shenanigans ensue?
+                // user hasn't logged in with google or gotten a guest Id
+                Console.WriteLine("user has no google sub or guest Id");
                 return null;
+            }
+
+            if (user.FindFirst(ClaimTypes.Role)?.Value == "Guest") {
+                // sub contains the guest's Id instead of a google ID
+                var guestId = _dbContext.Users.Where(r => r.Id.Equals(Guid.Parse(sub))).Select(u => u.Id).SingleOrDefault();
+                Console.WriteLine("Guest account in use, found = " + guestId);
+                return guestId;
             }
 
             // try to grab user ID

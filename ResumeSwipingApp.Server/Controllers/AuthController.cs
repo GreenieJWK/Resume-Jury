@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ResumeSwipingApp.Server.Models;
 using System.Security.Claims;
 
 namespace ResumeSwipingApp.Server.Controllers;
@@ -58,13 +59,24 @@ public class AuthController(IConfiguration configuration) : ControllerBase
             if (payload.EmailVerified != true || string.IsNullOrWhiteSpace(payload.Email))
                 return BadRequest(new { error = "Google email is not verified" });
 
+            var guestId = "";
+            // keep Id of any guest that was created before logging in
+            if(User.FindFirst(ClaimTypes.Role)?.Value == "Guest")
+            {
+                guestId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            }
+
             // Build application identity claims from Google payload.
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, payload.Subject),
                 new(ClaimTypes.Email, payload.Email),
-                new(ClaimTypes.Name, payload.Name ?? payload.Email)
+                new(ClaimTypes.Name, payload.Name ?? payload.Email),
+                new(ClaimTypes.Role, "User"),
+                new(ClaimTypes.UserData, guestId) // keeping the Id of any Guest that was created before logging in, so it's data can be transferred to the User
             }; // Saving the Google sub in the NameIdentifier claim allows us to identify the user.
+
+            
 
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
@@ -101,7 +113,7 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     /// [Authorize] makes this only accessible to users with valid auth cookie; otherwise returns 401 Unauthorized.
     /// </summary>
     [HttpPost("sign-out")]
-    [Authorize]
+    [Authorize(Roles ="User")]
     public async Task<IActionResult> SignOutCurrentUser()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -115,13 +127,46 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     /// [Authorize] makes this only accessible to users with valid auth cookie; otherwise returns 401 Unauthorized.
     /// </summary>
     [HttpGet("me")]
-    [Authorize]
+    [Authorize(Roles ="User")]
     public IActionResult Me()
     {
         return Ok(new
         {
             Name = User.FindFirst(ClaimTypes.Name)?.Value ?? string.Empty,
             Email = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty
+        });
+    }
+
+    [HttpPost("guest-sign-in")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GuestSignIn()
+    {
+        // Build application identity claims without any google payload information
+        //var guestId = Guid.NewGuid();
+        var guestId = Guid.Parse("3761dd8d-702b-459f-9397-5329cb8cb8bc");
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, guestId.ToString()),
+            new(ClaimTypes.Email, "Guest Account"),
+            new(ClaimTypes.Name, ""),
+            new(ClaimTypes.Role, "Guest")
+        }; // Saving a Guid in the NameIdentifier claim allows us to keep track of this Guest
+        Console.WriteLine("new Guest Id = " + guestId);
+        // no authentication scheme for identity so the Guest's IsAuthenticated == false
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+        // Issues auth cookie according to AddCookie options configured in Program.cs.
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties
+            {
+                IsPersistent = true,
+                AllowRefresh = true
+            });
+        return Ok(new
+        {
+            Id = guestId
         });
     }
 }
