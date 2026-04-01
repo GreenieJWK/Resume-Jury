@@ -2,6 +2,7 @@ import React from 'react';
 import Modal from './Modal';
 import GoogleSignInButton from './GoogleSignInButton';
 import GuestSignInButton from './GuestSignInButton';
+import { useAccountType } from '../contexts/AccountTypeContext';
 
 interface LoginModalProps {
     isOpen: boolean;
@@ -9,7 +10,10 @@ interface LoginModalProps {
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
+    const { /*accountType,*/ setAccountType } = useAccountType();
+
     const handleGoogleSignInSuccess = (_idToken: string) => {
+        setAccountType("User");
         window.dispatchEvent(new Event('auth-changed'));
         onClose();
     };
@@ -19,6 +23,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     };
 
     const handleGuestSignInSuccess = (/*_idToken: string*/) => {
+        setAccountType("Guest");
         window.dispatchEvent(new Event('auth-changed'));
         onClose();
     };
