@@ -145,6 +145,14 @@ public class AuthController(IConfiguration configuration) : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GuestSignIn()
     {
+        // first check if a Guest is already in use
+        if (User.FindFirst(ClaimTypes.Role)?.Value == "Guest")
+        {
+            // if so, don't need to set up another
+            return Ok("already logged in as a Guest");
+        }
+
+
         // Build application identity claims without any google payload information
         var guestId = Guid.NewGuid();
         //var guestId = Guid.Parse("3761dd8d-702b-459f-9397-5329cb8cb8bc");

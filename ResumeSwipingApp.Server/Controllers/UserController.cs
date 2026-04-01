@@ -21,17 +21,6 @@ namespace ResumeSwipingApp.Server.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(CancellationToken cancellationToken)
         {
-            // this for testing only
-            //var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            //var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            //var role = User.FindFirst(ClaimTypes.Role)?.Value;
-            //var name = User.FindFirst(ClaimTypes.Name)?.Value;
-            //var userData = User.FindFirst(ClaimTypes.UserData)?.Value;
-            //Console.WriteLine("login email - " + email);
-            //Console.WriteLine("login sub - " + sub);
-            //Console.WriteLine("login role - " + role);
-            //Console.WriteLine("login name - " + name);
-            //Console.WriteLine("login userdata - " + userData);
 
             // call user helper to pretty much just check for existence
             var uid = userService.FindUser(User);

@@ -32,6 +32,7 @@ namespace ResumeSwipingApp.Server.Controllers.Utilities
             if (user.FindFirst(ClaimTypes.Role)?.Value == "Guest") {
                 // sub contains the guest's Id instead of a google ID
                 var guestId = _dbContext.Users.Where(r => r.Id.Equals(Guid.Parse(sub))).Select(u => u.Id).SingleOrDefault();
+                // Guid.Empty (all 0s) from this WriteLine means the Guest isn't set up yet in the database, it is NOT the Guest's Id
                 Console.WriteLine("Guest account in use, found = " + guestId);
                 return guestId;
             }
