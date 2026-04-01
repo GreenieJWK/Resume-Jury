@@ -1,4 +1,4 @@
-import React, { type ChangeEvent, useState} from 'react';
+import React, { type ChangeEvent, useState } from 'react';
 import Modal from './components/Modal';
 import ResumeManagementService from './services/ResumeManagementService';
 import ResumeDetail from './components/ResumeDetail'
@@ -8,41 +8,53 @@ import { apiFetch } from "./utils/api";
 interface UploadModalProps {
     isOpen: boolean;
     onClose: () => void;
-    uploadedResumeId: (input: string) => void;
+    onUploadComplete?: (input: string) => void;
 }
 
-const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResumeId }) => {
+const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComplete }) => {
 
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     // const [resumeID, setResumeID] = useState<string | null>(null);
     const [resumeURL, setResumeURL] = useState<string | null>(null);
     const [uploadedResume, setUploadedResume] = useState<ResumeStats | null>(null);
+    const [fileInputKey, setFileInputKey] = useState(0);
 
     // minimal feedback state
     const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
     const [uploadMessage, setUploadMessage] = useState<string>('');
 
-    const resetUseSates = () =>
-    {
+    const resetUploadState = () => {
+        if (resumeURL) {
+            URL.revokeObjectURL(resumeURL);
+        }
+
         setResumeFile(null);
         // setResumeID(null);
         setResumeURL(null);
         setUploadedResume(null);
         setUploadState('idle');
         setUploadMessage('');
+        setFileInputKey((currentKey) => currentKey + 1);
+    };
+
+    const resetUseSates = () =>
+    {
+        resetUploadState();
         onClose();
     }
+
+    const handleUploadedResumeDeleted = () => {
+        resetUploadState();
+    };
 
     // get the uploaded resume by its id
     const getUploadedResume = async (id: string) => {
         try {
             const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${id}`);
             setUploadedResume(resume);
-            console.log(id);
         }
         catch (error) {
             console.error("Error fetching resume stats from upload page:", error);
-            console.log(id);
         }
     }
 
@@ -75,16 +87,13 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
             const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
             const id = uploadedResumeID.id;
 
-            // setResumeID(id);
-            uploadedResumeId(id);
+            onUploadComplete?.(id);
             await getUploadedResume(id);
 
             setUploadState('success');
             setUploadMessage('Upload successful.');
         }
         catch {
-            console.log("Upload Failed - Resume Upload Page");
-            // setResumeID(null);
             setUploadState('error');
             setUploadMessage('Upload failed. Please try again.');
         }
@@ -95,7 +104,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
             <Modal isOpen={isOpen} onClose={resetUseSates}>
                 <label id="dropArea">
                     Select a file
-                    <input id='fileUpload' type='file' onChange={handleInputedResume}></input>
+                    <input key={fileInputKey} id='fileUpload' type='file' onChange={handleInputedResume}></input>
                 </label>
                 <div className="mb-2">
                     <button className="uploadButton btn btn-primary" onClick={uploadResume} disabled={uploadState === 'uploading'}>
@@ -116,7 +125,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
                 <div className="row g-2">
                     {uploadedResume &&
                         <div className="col-12 col-md-6">
-                            <ResumeDetail {...uploadedResume} />
+                            <ResumeDetail {...uploadedResume} onDelete={handleUploadedResumeDeleted} />
                         </div>
                     }
                 </div>

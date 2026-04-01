@@ -1,57 +1,20 @@
 import { useState } from 'react';
 import UploadModal from './UploadModal';
-import { apiFetch } from "./utils/api";
-import type  ResumeStats  from './types/resume-stats'
-
-
-
-
 
 const UploadResumePage = () => {
-  
-
     const [showUpload, setShowUpload] = useState(false);
-    const [resumeID, setResumeId] = useState<string | null>();
 
-
-    // set the resumeID to use later
-    const handleSentResumeID = (resume: string) => {
-        setResumeId(resume);
+    const handleModalClose = () => {
+        setShowUpload(false);
     };
 
-    //get the uploaded resume's stats by id
-    const getUploadedResume = async () =>
-    {
-        
-        
-            try {
-                const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
-                setuploadedResume(resume);
-            }
-            catch (error) {
-                console.error("Error fetching resume stats from upload page:", error);
-                console.log(resumeID?.toString());
-               
-            }
-            finally {
-                setShowUpload(false);
-            }
-        
-    }
-
-    //when the modal is closed do this
-    const handleModalClose = () =>
-    {
-        setShowUpload(false);
-        getUploadedResume();
-    }
+    const handleOpenUpload = () => {
+        setShowUpload(true);
+    };
 
     return (
-
         <>
-            <UploadModal isOpen={showUpload} onClose={handleModalClose} uploadedResumeId={handleSentResumeID}>
-
-            </UploadModal>
+            <UploadModal isOpen={showUpload} onClose={handleModalClose} />
 
             <li id="uploadButton">
                 <a
@@ -59,18 +22,14 @@ const UploadResumePage = () => {
                     href="#"
                     onClick={e => {
                         e.preventDefault();
-                        setShowUpload(true);
+                        handleOpenUpload();
                     }}
                 >
                     Upload
                 </a>
             </li>
-
-           
- 
         </>
-
     );
-}
-export default UploadResumePage;
+};
 
+export default UploadResumePage;
