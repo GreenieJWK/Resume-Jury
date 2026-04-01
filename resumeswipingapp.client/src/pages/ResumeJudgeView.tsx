@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useResumeJudge } from '../hooks/useResumeJudge';
 import { pdfjs, Document, Page } from 'react-pdf';
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
+// import 'react-pdf/dist/Page/AnnotationLayer.css';
+// import 'react-pdf/dist/Page/TextLayer.css';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 import NocClassificationPickerWithContext from '../components/NocClassificationPickerWithContext';
 
@@ -22,6 +22,8 @@ const ResumeJudgeView = () => {
     } = useResumeJudge();
 
     const { selectedNocCode, selectedNocTitle } = useSelectedNocCode();
+
+    const [zoom, setZoom] = useState<number>(1);
 
     // Do not call Date.now() during render to satisfy the react-hooks/purity rule.
     // Initialize the value on mount and update when a new resume is loaded.
@@ -77,6 +79,16 @@ const ResumeJudgeView = () => {
         }
     }
 
+    // zoom in and out with buttons, in 10% increments, between 50% and 250%
+    const zoomOut = () => setZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 10) / 10));
+    const zoomIn = () => setZoom((z) => Math.min(2.5, Math.round((z + 0.1) * 10) / 10));
+    const zoomReset = () => setZoom(1);
+
+    // reset zoom on new resume
+    useEffect(() => {
+        if (resumeId) setZoom(1);
+    }, [resumeId]);
+
     return (
         <div className="container-fluid py-4">
             <div className="row g-3 align-items-start">
@@ -90,11 +102,15 @@ const ResumeJudgeView = () => {
                             <div className="ratio ratio-4x3 border rounded shadow-sm">
                                 <div id="pdfViewer" className="pdfViewer" style={{ overflowY: 'scroll' }} onScrollEnd={scrollUpdate}>
                                     <Document file={resumeUrl} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
-                                        {/* this loads all the pages of the pdf */}
+                                        {/* this loads all the pages of the pdf
+                                            not good for performance but necessary for accurate viewing distance*/}
                                         {Array.from(new Array(numPages), (_el, index) => (
                                             <Page
                                                 key={`page_${index + 1}`}
                                                 pageNumber={index + 1}
+                                                scale={zoom}
+                                                renderTextLayer={false}
+                                                renderAnnotationLayer={false}
                                             />
                                         ))}
                                     </Document>
@@ -144,13 +160,16 @@ const ResumeJudgeView = () => {
                                 Pass
                             </button>
                         </div>
-                        {/*<p className="mt-2 mb-0">
-                            <strong>Filtering NOC code:</strong>{" "}
-                            {selectedNocCode
-                                ? `${selectedNocCode}${selectedNocTitle ? ` - ${selectedNocTitle}` : ''}`
-                                : 'None'}
-                        </p>*/}
                     </div>
+
+                    {resumeUrl && (
+                        <div className="d-flex justify-content-end align-items-center gap-2 mb-2">
+                            <button className="btn btn-sm btn-outline-secondary" onClick={zoomOut}>-</button>
+                            <span className="small">{Math.round(zoom * 100)}%</span>
+                            <button className="btn btn-sm btn-outline-secondary" onClick={zoomIn}>+</button>
+                            <button className="btn btn-sm btn-outline-secondary" onClick={zoomReset}>Reset</button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
