@@ -85,9 +85,9 @@ const ResumeJudgeView = () => {
     const zoomReset = () => setZoom(1);
 
     // reset zoom on new resume
-    useEffect(() => {
-        if (resumeId) setZoom(1);
-    }, [resumeId]);
+    // useEffect(() => {
+    //     if (resumeId) setZoom(1);
+    // }, [resumeId]);
 
     return (
         <div className="container-fluid py-4">
