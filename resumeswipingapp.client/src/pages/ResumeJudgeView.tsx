@@ -52,7 +52,8 @@ const ResumeJudgeView = () => {
         const pdfViewer = document.getElementById("pdfViewer");
         if (pdfViewer == null) return;
         const viewDurationSeconds = Math.max(1, Math.round((Date.now() - viewStartedAtRef.current) / 1000));
-        const scrollPercent = (scrollDistanceRef.current / (pdfViewer.scrollHeight - pdfViewer.clientHeight)) * 100;
+        const maxScroll = pdfViewer.scrollHeight - pdfViewer.clientHeight;
+        const scrollPercent = maxScroll > 0 ? (scrollDistanceRef.current / maxScroll) * 100 : 0;
 
         await submitFeedback({
             resumeId,
@@ -100,7 +101,7 @@ const ResumeJudgeView = () => {
                         {resumeUrl ? (
                             <>
                             <div className="ratio ratio-4x3 border rounded shadow-sm">
-                                <div id="pdfViewer" className="pdfViewer" style={{ overflowY: 'scroll' }} onScrollEnd={scrollUpdate}>
+                                <div id="pdfViewer" className="pdfViewer" style={{ overflowY: 'scroll' }} onScroll={scrollUpdate}>
                                     <Document file={resumeUrl} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
                                         {/* this loads all the pages of the pdf
                                             not good for performance but necessary for accurate viewing distance*/}
