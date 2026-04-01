@@ -13,6 +13,7 @@ namespace ResumeSwipingApp.Server.Controllers
 {
     [ApiController]
     [Route("api/resumes")]
+    [Authorize]
     public class ResumesController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
@@ -22,6 +23,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
     [ApiController]
     [Route("api/feedback")]
+    [Authorize]
     public class FeedbackController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
