@@ -216,6 +216,36 @@ namespace ResumeSwipingApp.Server.Controllers
         }
 
 
-        
+        [HttpGet("getSingleResumeStats/{resumeid}")]
+        public async Task<IActionResult> GetSingleResumeStats(string resumeid, CancellationToken cancellationToken)
+        {
+            var res = Guid.TryParse(resumeid, out var resumeID);
+            if (res == false)
+            {
+                // not a proper Guid
+                return BadRequest("guid bad");
+            }
+
+            // get resume
+            var resume = _dbContext.Resumes.Where(r => r.Id.Equals(resumeID)).SingleOrDefault();
+            if (resume == null)
+            {
+                return NotFound("resume doesn't exist");
+            }
+            StatDto stats = await GetResumeStats(resumeID);
+            ResumeSummaryDto ResumeStats = new ResumeSummaryDto
+            {
+                Id = resume.Id,
+                FileName = resume.FileName,
+                UploadedAt = resume.UploadedAt,
+                FriendlyName = resume.FriendlyName,
+                Stats = stats
+            };
+            var result = JsonSerializer.Serialize(stats);
+            Console.WriteLine(result);
+            return Ok(ResumeStats);
+        }
+
+
     }
 }

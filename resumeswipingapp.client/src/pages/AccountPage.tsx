@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import authService from '../services/AuthService';
 import { apiFetch } from '../utils/api';
+import NocClassificationPicker from '../components/NocClassificationPicker';
+import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 
 type AccountUser = {
     name: string;
@@ -12,6 +14,7 @@ const AccountView = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [error, setError] = useState('');
+    const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
 
     useEffect(() => {
         const loadUser = async () => {
@@ -110,6 +113,12 @@ const AccountView = () => {
             </button>
 
             {error && <p className="text-danger">{error}</p>}
+
+            <hr />
+            <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />
+            <p className="mt-2 mb-0">
+                <strong>Active NOC code:</strong> {selectedNocCode ?? 'None'}
+            </p>
         </div>
     );
 };

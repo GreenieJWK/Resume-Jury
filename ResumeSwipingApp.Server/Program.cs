@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Data;
+using ResumeSwipingApp.Server.Services;
 using System.Reflection;
 
 // Server Design:
@@ -142,6 +143,8 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.AddInterceptors(new DeleteUserInterceptor());
 });
 
+builder.Services.AddScoped<NocClassificationSearchService>(); // Register the NOC classification search service
+
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -170,6 +173,7 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+    await NocCsvImporter.ImportAsync(db);
     await DevDataSeeder.SeedAsync(db);
 }
 

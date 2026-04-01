@@ -1,8 +1,12 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using ResumeSwipingApp.Server.Services;
+using System.Linq;
+using System.Net;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
@@ -97,13 +101,23 @@ namespace ResumeSwipingApp.Server.Controllers
 
         // Random
         // Get a random resume
-        [HttpGet("random")]
-        public async Task<IActionResult> Random(CancellationToken cancellationToken)
+        [HttpGet("random/{category}")]
+        public async Task<IActionResult> Random(string category, CancellationToken cancellationToken)
         {
+            var query = _dbContext.Resumes.AsQueryable();
+            
+            //if (category != "0")
+            //{
+            //    var filteredNocList = NocSearchService.SearchByDefinitionAsync(category).Result;
+            //    var ids = filteredNocList.Select(n => n.Id as int?).ToList();
+            //    query = query.Where(r => ids.Contains(r.NocId));
+            //}
+            
+
             //get a random resume from _dbContext.Resumes
-            var resume = await _dbContext.Resumes
+            var resume = await query
                 .OrderBy(r => Guid.NewGuid())
-                .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
+                .Select(r => new { r.Id })// Only selecting the ID to be used with /download/{id}
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (resume is null)
@@ -112,15 +126,6 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             return Ok(resume);  // Returns JSON: { "id": "..." }
-            //var resume = Directory.GetFiles("./resumes");
-
-            //if (resume is null)
-            //{
-            //    return NotFound("No resumes available.");
-            //}
-            //int selectedFile = new Random().Next(0, resume.Length);
-            //byte[] buffer = System.IO.File.ReadAllBytes(resume[selectedFile]);
-            //return File(buffer, "application/pdf");
         }
 
 
@@ -129,15 +134,15 @@ namespace ResumeSwipingApp.Server.Controllers
         // Get a random resume that the user hasn't given feedback to yet
         // Created separately from the random API route so any testing not involving users isn't impacted
         // This should replace the random API route after user accounts are completely implemented
-        [HttpGet("randomNew"/*/{uid}"*/)]
-        public async Task<IActionResult> RandomNew(/*string uid,*/ CancellationToken cancellationToken)
+        [HttpGet("randomNew/{noc}")]
+        public async Task<IActionResult> RandomNew(string noc, CancellationToken cancellationToken)
         {
             //var res = Guid.TryParse(uid, out var userId);
             //if (res == false)
             //{
             //    return BadRequest();
             //}
-
+            Console.WriteLine("noc is " + noc);
             var userId = userService.FindUser(User);
             if (userId == null || userId == Guid.Empty)
             {
@@ -156,25 +161,9 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             //get a random resume from _dbContext.Resumes
-            //var resume = await _dbContext.Resumes
-            //    .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId)) // where no feedback for the resume has been given by the user
-            //    .OrderBy(r => Guid.NewGuid())
-            //    .Select(r => r.Id) // Only selecting the resume ID to be used with /download/{id}
-            //    .FirstOrDefaultAsync(cancellationToken);
-
-
-            //if (resume == Guid.Empty)
-            //{
-            //    Console.WriteLine("no resumes available");
-            //    return NotFound("No resumes available.");
-            //}
-            //Console.WriteLine("resume picked = " + resume);
-            //return Ok(resume);
-
-            //get a random resume from _dbContext.Resumes
             var resume = await _dbContext.Resumes
                 .OrderBy(r => Guid.NewGuid())
-                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId)) // where no feedback for the resume has been given by the user
+                .Where(r => !r.Feedbacks.Any(r => r.JudgingUserId == userId) && (r.UserId != userId) && (noc == "null" ? true : r.Noc.Code == noc)) // where not owned by and no feedback for the resume has been given by the user
                 .Select(r => new { r.Id }) // Only selecting the ID to be used with /download/{id}
                 .FirstOrDefaultAsync(cancellationToken);
 
