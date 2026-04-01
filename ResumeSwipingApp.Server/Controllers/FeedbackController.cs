@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
@@ -97,6 +98,36 @@ namespace ResumeSwipingApp.Server.Controllers
 
             var result = JsonSerializer.Serialize(feedback);
             Console.WriteLine(result);
+            return Ok(result);
+        }
+
+        /*
+         * Function : GetCountUnreadFeedback
+         * Description : Used to check if a new feedback has come in. Returns the number of new feedbacks since the user last checked.
+         */
+        [HttpGet("countunread/")]
+        [Authorize]
+        public async Task<IActionResult> GetCountUnreadFeedback(CancellationToken cancellationToken)
+        {
+            int result = 0;
+            Guid? userId = userService.FindUser(User);
+            if (userId != null)
+            {
+                User user = _dbContext.Users.First(u => u.Id == userId);
+                var usersResumes = _dbContext.Resumes.Where(r => r.UserId == userId).ToListAsync().Result;
+                List<Guid> resumeIds = new List<Guid>();
+                 
+                foreach (Resume resume in usersResumes)
+                {
+                    resumeIds.Add(resume.Id);
+                }
+                int countUpdates = _dbContext.Feedbacks.Count(f => f.CreatedAt > user.LastResumesView && resumeIds.Contains(f.ResumeId));
+                result = countUpdates > 0 ? countUpdates : 0;
+            }
+            else
+            {
+                return BadRequest("userId was null");
+            }
             return Ok(result);
         }
     }

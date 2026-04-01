@@ -19,6 +19,17 @@ class FeedbackService {
             }),
         });
     }
+
+    static async NewFeedbackCount(): Promise<number> {
+        const count = await apiFetch<number>('/api/feedback/countunread', {
+            method: 'GET'
+        })
+        return count;
+    }
+
+    static async ResumeReview(): Promise<void>{
+        await apiFetch('/api/users/resumereview/')
+    }
 }
 
 export default FeedbackService;
