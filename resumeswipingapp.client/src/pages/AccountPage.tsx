@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import authService from '../services/AuthService';
+import FeedbackService from '../services/FeedbackService';
 import { apiFetch } from '../utils/api';
 import NocClassificationPicker from '../components/NocClassificationPicker';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
@@ -13,6 +14,9 @@ const AccountView = () => {
     const [user, setUser] = useState<AccountUser | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSigningOut, setIsSigningOut] = useState(false);
+    const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+    const [isResettingFeedback, setIsResettingFeedback] = useState(false);
+    const [resetMessage, setResetMessage] = useState('');
     const [error, setError] = useState('');
     const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
 
@@ -38,7 +42,6 @@ const AccountView = () => {
             } catch (err) {
                 const message = err instanceof Error ? err.message : '';
 
-                // Treat unauthenticated as "not signed in", not as a load error.
                 if (message.includes('(401)')) {
                     setUser(null);
                     return;
@@ -74,7 +77,6 @@ const AccountView = () => {
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
 
-            // For testing: if already signed out, treat as success.
             if (message.includes('(401)')) {
                 setUser(null);
                 return;
@@ -83,6 +85,67 @@ const AccountView = () => {
             setError('Failed to sign out.');
         } finally {
             setIsSigningOut(false);
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        const confirmed = window.confirm('Delete your account? This action cannot be undone.');
+        if (!confirmed) {
+            return;
+        }
+
+        setIsDeletingAccount(true);
+        setError('');
+
+        try {
+            await authService.deleteAccount();
+            setUser(null);
+            window.dispatchEvent(new Event('auth-changed'));
+        } catch (err) {
+            const message = err instanceof Error ? err.message : '';
+
+            if (message.includes('(403)')) {
+                setError('This account cannot be deleted.');
+                return;
+            }
+
+            if (message.includes('(401)')) {
+                setUser(null);
+                window.dispatchEvent(new Event('auth-changed'));
+                return;
+            }
+
+            setError('Failed to delete account.');
+        } finally {
+            setIsDeletingAccount(false);
+        }
+    };
+
+    const handleResetFeedback = async () => {
+        const confirmed = window.confirm('Reset your feedback history? You will be able to rejudge all resumes.');
+        if (!confirmed) {
+            return;
+        }
+
+        setIsResettingFeedback(true);
+        setError('');
+        setResetMessage('');
+
+        try {
+            const result = await FeedbackService.resetFeedbackHistory();
+            setResetMessage(`Successfully cleared ${result.feedbacksCleared} feedback records.`);
+        } catch (err) {
+            const message = err instanceof Error ? err.message : '';
+
+            if (message.includes('(401)')) {
+                setUser(null);
+                window.dispatchEvent(new Event('auth-changed'));
+                return;
+            }
+
+            setError('Failed to reset feedback history.');
+        } finally {
+            setIsResettingFeedback(false);
         }
     };
 
@@ -103,16 +166,41 @@ const AccountView = () => {
                 </>
             )}
 
-            <button
-                type="button"
-                className="btn btn-outline-danger"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
-            >
-                {isSigningOut ? 'Signing out...' : 'Sign out'}
-            </button>
+            <div className="d-flex gap-2">
+                <button
+                    type="button"
+                    className="btn btn-outline-danger"
+                    onClick={handleSignOut}
+                    disabled={isSigningOut || isDeletingAccount || isResettingFeedback}
+                >
+                    {isSigningOut ? 'Signing out...' : 'Sign out'}
+                </button>
 
-            {error && <p className="text-danger">{error}</p>}
+                {user && (
+                    <>
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            onClick={handleResetFeedback}
+                            disabled={isResettingFeedback || isSigningOut || isDeletingAccount}
+                        >
+                            {isResettingFeedback ? 'Resetting...' : 'Rejudge Resumes'}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={handleDeleteAccount}
+                            disabled={isDeletingAccount || isSigningOut || isResettingFeedback}
+                        >
+                            {isDeletingAccount ? 'Deleting account...' : 'Delete account'}
+                        </button>
+                    </>
+                )}
+            </div>
+
+            {error && <p className="text-danger mt-2">{error}</p>}
+            {resetMessage && <p className="text-success mt-2">{resetMessage}</p>}
 
             <hr />
             <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />

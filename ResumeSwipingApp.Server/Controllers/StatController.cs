@@ -34,8 +34,10 @@ namespace ResumeSwipingApp.Server.Controllers
             public Guid Id { get; set; }
             public string FileName { get; set; } = string.Empty;
             public DateTimeOffset UploadedAt { get; set; }
-            public string FriendlyName { get; set; } = string.Empty;
-            public required StatDto Stats { get; set; }
+            public string FriendlyName { get; set; }
+            public string? NocCode { get; set; }
+            public string? NocTitle { get; set; }
+            public StatDto Stats { get; set; }
         }
 
         
@@ -98,7 +100,15 @@ namespace ResumeSwipingApp.Server.Controllers
         public async Task<IActionResult> GetAllStats(CancellationToken cancellationToken)
         {
             var resumes = await _dbContext.Resumes
-                .Select(r => new { r.Id, r.FileName, r.FriendlyName, r.UploadedAt })
+                .Select(r => new
+                {
+                    r.Id,
+                    r.FileName,
+                    r.FriendlyName,
+                    r.UploadedAt,
+                    NocCode = r.Noc != null ? r.Noc.Code : null,
+                    NocTitle = r.Noc != null ? r.Noc.Title : null
+                })
                 .ToListAsync(cancellationToken);
 
             var allResumeStats = new List<ResumeSummaryDto>(resumes.Count);
@@ -112,6 +122,8 @@ namespace ResumeSwipingApp.Server.Controllers
                     FileName = resume.FileName,
                     FriendlyName = resume.FriendlyName,
                     UploadedAt = resume.UploadedAt,
+                    NocCode = resume.NocCode,
+                    NocTitle = resume.NocTitle,
                     Stats = stats
                 });
             }
@@ -191,7 +203,10 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             // get list of resumes
-            var resumes = _dbContext.Resumes.Where(r => r.UserId.Equals(userId)).ToList();
+            var resumes = _dbContext.Resumes
+                .Where(r => r.UserId.Equals(userId))
+                .Include(r => r.Noc)
+                .ToList();
 
             if(resumes == null)
             {
@@ -209,7 +224,9 @@ namespace ResumeSwipingApp.Server.Controllers
                     FileName = resume.FileName,
                     UploadedAt = resume.UploadedAt,
                     FriendlyName = resume.FriendlyName,
-                    Stats = stats });
+                    Stats = stats ,
+                    NocCode = resume.Noc?.Code,
+                    NocTitle = resume.Noc?.Title });
             }
 
             //var result = JsonSerializer.Serialize(allResumeStats);
@@ -228,7 +245,10 @@ namespace ResumeSwipingApp.Server.Controllers
             }
 
             // get resume
-            var resume = _dbContext.Resumes.Where(r => r.Id.Equals(resumeID)).SingleOrDefault();
+            var resume = _dbContext.Resumes
+                .Include(r => r.Noc)
+                .Where(r => r.Id.Equals(resumeID))
+                .SingleOrDefault();
             if (resume == null)
             {
                 return NotFound("resume doesn't exist");
@@ -240,7 +260,9 @@ namespace ResumeSwipingApp.Server.Controllers
                 FileName = resume.FileName,
                 UploadedAt = resume.UploadedAt,
                 FriendlyName = resume.FriendlyName,
-                Stats = stats
+                Stats = stats,
+                NocCode = resume.Noc?.Code,
+                NocTitle = resume.Noc?.Title
             };
             var result = JsonSerializer.Serialize(stats);
             Console.WriteLine(result);

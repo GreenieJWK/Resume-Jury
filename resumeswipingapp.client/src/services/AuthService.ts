@@ -45,6 +45,14 @@ export const authService = {
         });
     },
 
+    // Delete current user account
+    async deleteAccount(): Promise<void> {
+        await apiFetch<void>('/api/user/me', {
+            method: 'DELETE',
+            responseType: 'void'
+        });
+    },
+
     // Check authentication by querying /api/auth/me
     async isAuthenticated(): Promise<boolean> {
         try {
@@ -53,6 +61,18 @@ export const authService = {
             });
             return true;
         } catch {
+            return false;
+        }
+    },
+
+    async updateReview() : Promise<boolean>{
+        try {
+            await apiFetch('/api/user/updatereview/', {
+                method: 'POST'
+            });
+            return true;
+        }
+        catch {
             return false;
         }
     }

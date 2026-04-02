@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import type ResumeStats from "../types/resume-stats";
+import type { NocClassificationSearchResultDto } from "../types/noc-classification-search-result-dto";
 import { useFileManagement } from "../hooks/useFileManagement";
 import ResumeManagementService from "../services/ResumeManagementService";
+import Modal from "./Modal";
+import NocClassificationPicker from "./NocClassificationPicker";
 
 interface ResumeDetailProps extends ResumeStats {
     onDelete?: (id: string) => void;
@@ -12,6 +15,8 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     fileName,
     friendlyName,
     uploadedAt,
+    nocCode,
+    nocTitle,
     totalView,
     totalLikes,
     totalDislikes,
@@ -20,10 +25,19 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     onDelete,
 }) => {
     const { openResumeInNewTab } = useFileManagement();
+
     const [isEditing, setIsEditing] = useState(false);
     const [editedName, setEditedName] = useState(friendlyName);
     const [currentFriendlyName, setCurrentFriendlyName] = useState(friendlyName);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSavingFriendlyName, setIsSavingFriendlyName] = useState(false);
+
+    const [isNocModalOpen, setIsNocModalOpen] = useState(false);
+    const [pendingNocCode, setPendingNocCode] = useState<string | null>(nocCode);
+    const [pendingNocTitle, setPendingNocTitle] = useState<string | null>(nocTitle);
+    const [currentNocCode, setCurrentNocCode] = useState<string | null>(nocCode);
+    const [currentNocTitle, setCurrentNocTitle] = useState<string | null>(nocTitle);
+    const [isSavingNoc, setIsSavingNoc] = useState(false);
+
     const [error, setError] = useState<string | null>(null);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -45,7 +59,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     };
 
     const handleSaveEdit = async () => {
-        setIsLoading(true);
+        setIsSavingFriendlyName(true);
         setError(null);
 
         try {
@@ -53,9 +67,42 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
             setCurrentFriendlyName(editedName);
             setIsEditing(false);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'An error occurred');
+            setError(err instanceof Error ? err.message : "An error occurred");
         } finally {
-            setIsLoading(false);
+            setIsSavingFriendlyName(false);
+        }
+    };
+
+    const handleOpenNocModal = () => {
+        setPendingNocCode(currentNocCode);
+        setPendingNocTitle(currentNocTitle);
+        setError(null);
+        setIsNocModalOpen(true);
+    };
+
+    const handleCloseNocModal = () => {
+        if (isSavingNoc) return;
+        setIsNocModalOpen(false);
+    };
+
+    const handlePickerNocChange = (noc: NocClassificationSearchResultDto | null) => {
+        setPendingNocCode(noc?.code ?? null);
+        setPendingNocTitle(noc?.title ?? null);
+    };
+
+    const handleSaveNoc = async () => {
+        setIsSavingNoc(true);
+        setError(null);
+
+        try {
+            const result = await ResumeManagementService.updateResumeNoc(id, pendingNocCode);
+            setCurrentNocCode(result.nocCode);
+            setCurrentNocTitle(result.nocTitle);
+            setIsNocModalOpen(false);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "An error occurred");
+        } finally {
+            setIsSavingNoc(false);
         }
     };
 
@@ -79,7 +126,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                 onDelete(id);
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'An error occurred');
+            setError(err instanceof Error ? err.message : "An error occurred");
             setIsDeleting(false);
             setShowDeleteConfirm(false);
         }
@@ -89,6 +136,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
         <div className="card h-100">
             <div className="card-body">
                 <div><strong>File Name:</strong> {fileName}</div>
+
                 <div className="d-flex align-items-center gap-2 my-2">
                     <strong>Friendly Name:</strong>
                     {isEditing ? (
@@ -98,27 +146,27 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                                 className="form-control form-control-sm"
                                 value={editedName}
                                 onChange={(e) => setEditedName(e.target.value)}
-                                disabled={isLoading}
-                                style={{ maxWidth: '300px' }}
+                                disabled={isSavingFriendlyName}
+                                style={{ maxWidth: "300px" }}
                             />
                             <button
                                 className="btn btn-sm btn-success"
                                 onClick={handleSaveEdit}
-                                disabled={isLoading}
+                                disabled={isSavingFriendlyName}
                             >
-                                {isLoading ? 'Saving...' : 'Save'}
+                                {isSavingFriendlyName ? "Saving..." : "Save"}
                             </button>
                             <button
                                 className="btn btn-sm btn-secondary"
                                 onClick={handleCancelEdit}
-                                disabled={isLoading}
+                                disabled={isSavingFriendlyName}
                             >
                                 Cancel
                             </button>
                         </>
                     ) : (
                         <>
-                            <span>{currentFriendlyName || '(Not set)'}</span>
+                            <span>{currentFriendlyName || "(Not set)"}</span>
                             <button
                                 className="btn btn-sm btn-outline-primary"
                                 onClick={handleEditClick}
@@ -128,18 +176,33 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         </>
                     )}
                 </div>
+
+                <div className="d-flex align-items-center gap-2 my-2">
+                    <strong>NOC:</strong>
+                    <span>
+                        {currentNocCode ? `${currentNocCode}${currentNocTitle ? ` - ${currentNocTitle}` : ""}` : "None"}
+                    </span>
+                    <button
+                        className="btn btn-sm btn-outline-primary"
+                        onClick={handleOpenNocModal}
+                    >
+                        Edit NOC
+                    </button>
+                </div>
+
                 {error && (
                     <div className="alert alert-danger alert-sm" role="alert">
                         {error}
                     </div>
                 )}
+
                 <div><strong>Uploaded At:</strong> {uploadedAt}</div>
                 <div><strong>Total Views:</strong> {totalView}</div>
                 <div><strong>Total Likes:</strong> {totalLikes}</div>
                 <div><strong>Total Dislikes:</strong> {totalDislikes}</div>
                 <div><strong>Average Viewing Seconds:</strong> {averageViewingSeconds}</div>
                 <div><strong>Average Viewing Distance:</strong> {averageViewingDistance}</div>
-                
+
                 {showDeleteConfirm ? (
                     <div className="alert alert-warning my-2" role="alert">
                         <p className="mb-2"><strong>Are you sure you want to delete this resume?</strong></p>
@@ -150,7 +213,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                                 onClick={handleConfirmDelete}
                                 disabled={isDeleting}
                             >
-                                {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                                {isDeleting ? "Deleting..." : "Yes, Delete"}
                             </button>
                             <button
                                 className="btn btn-secondary btn-sm"
@@ -179,6 +242,50 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         </button>
                     </div>
                 )}
+
+                <Modal isOpen={isNocModalOpen} onClose={handleCloseNocModal}>
+                    <h2 className="h5 mb-3">Edit NOC classification</h2>
+
+                    <NocClassificationPicker
+                        onSelectedNocChange={handlePickerNocChange}
+                        initialSelectedNoc={
+                            pendingNocCode
+                                ? { code: pendingNocCode, title: pendingNocTitle ?? "" }
+                                : null
+                        }
+                    />
+
+                    <div className="small text-muted mt-3 mb-2">
+                        Pending selection: {pendingNocCode ? `${pendingNocCode}${pendingNocTitle ? ` - ${pendingNocTitle}` : ""}` : "None"}
+                    </div>
+
+                    <div className="d-flex gap-2">
+                        <button
+                            type="button"
+                            className="btn btn-success btn-sm"
+                            onClick={() => void handleSaveNoc()}
+                            disabled={isSavingNoc}
+                        >
+                            {isSavingNoc ? "Saving..." : "Save NOC"}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={() => handlePickerNocChange(null)}
+                            disabled={isSavingNoc}
+                        >
+                            Clear
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={handleCloseNocModal}
+                            disabled={isSavingNoc}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </Modal>
             </div>
         </div>
     );

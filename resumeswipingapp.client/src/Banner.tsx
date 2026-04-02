@@ -1,4 +1,5 @@
-import {Link} from 'react-router-dom'
+import { Link } from 'react-router-dom'
+
 
 const Banner = () => {
 
@@ -21,6 +22,7 @@ const Banner = () => {
                     <Link className="Button" id="BannerAccountButton" to="/Account">Account</Link>
                 </nav>
 
+                
                 <nav>
                     <Link className="Button" id="BannerResumesButton" to="/MyResumes">MyResumes</Link>
                 </nav>

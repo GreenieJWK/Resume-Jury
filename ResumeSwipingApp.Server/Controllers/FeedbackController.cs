@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using System.Collections;
 using System.Text.Json;
+using static ResumeSwipingApp.Server.Controllers.StatController;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
@@ -19,6 +21,12 @@ namespace ResumeSwipingApp.Server.Controllers
         public bool Opinion { get; set; }
         public int ViewDuration { get; set; }
         public double ViewDistance { get; set; }
+    }
+
+    public class UnreadDto
+    {
+        public List<Guid> UnreadResumes { get; set; } = new List<Guid>();
+        public int CountUpdates { get; set; }
     }
 
     [ApiController]
@@ -100,6 +108,69 @@ namespace ResumeSwipingApp.Server.Controllers
             var result = JsonSerializer.Serialize(feedback);
             Console.WriteLine(result);
             return Ok(result);
+        }
+
+        // Reset user's feedback history to allow rejudging resumes
+        [HttpPost("reset")]
+        public async Task<IActionResult> ResetFeedbackHistory(CancellationToken cancellationToken)
+        {
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
+            {
+                return Unauthorized("User not authenticated.");
+            }
+
+            var feedbacksToReset = await _dbContext.Feedbacks
+                .Where(f => f.JudgingUserId == userId)
+                .ToListAsync(cancellationToken);
+
+            foreach (var feedback in feedbacksToReset)
+            {
+                feedback.JudgingUserId = null;
+            }
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { feedbacksCleared = feedbacksToReset.Count });
+        }
+
+        /*
+         * Function : GetCountUnreadFeedback
+         * Description : Used to check if a new feedback has come in. Returns the number of new feedbacks since the user last checked.
+         */
+        [HttpGet("countunread/")]
+        [Authorize]
+        public async Task<IActionResult> GetCountUnreadFeedback(CancellationToken cancellationToken)
+        {
+            //int result = 0;
+            Guid? userId = userService.FindUser(User);
+            if (userId != null)
+            {
+                User user = _dbContext.Users.First(u => u.Id == userId);
+                var usersResumes = _dbContext.Resumes.Where(r => r.UserId == userId).ToListAsync().Result;
+                List<Guid> resumeIds = new List<Guid>();
+                 
+                foreach (Resume resume in usersResumes)
+                {
+                    resumeIds.Add(resume.Id);
+                }
+
+                int countUpdates = _dbContext.Feedbacks.Count(f => f.CreatedAt > user.LastResumesView && resumeIds.Contains(f.ResumeId));
+                var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
+                UnreadDto unreadObj = new UnreadDto
+                {
+                    UnreadResumes = updatedResumeList,
+                    CountUpdates = countUpdates > 0 ? countUpdates : 0
+                };
+
+                return Ok(unreadObj);
+                //result = countUpdates > 0 ? countUpdates : 0;
+            }
+            else
+            {
+                return BadRequest("userId was null");
+            }
+            //return Ok(result);
         }
     }
 }

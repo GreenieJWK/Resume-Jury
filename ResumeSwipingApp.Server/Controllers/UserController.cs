@@ -58,6 +58,8 @@ namespace ResumeSwipingApp.Server.Controllers
                     }
 
                 }
+                // user exists, sync email if needed
+                await userService.SyncExistingUserEmailAsync(User, cancellationToken);
                 // returning user, returns user's Id for testing purposes
                 return Ok(uid);
             }
@@ -233,6 +235,66 @@ namespace ResumeSwipingApp.Server.Controllers
                     AllowRefresh = true
                 });
             return Ok();
+        }
+
+        /// <summary>
+        /// Deletes the currently authenticated user account and signs the user out of the application.
+        /// This action deletes the user account associated with the current authentication context.
+        /// If the user does not exist or is already signed out, the method completes without error.
+        /// The operation is not permitted for test account.
+        /// </summary>
+        /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
+        /// <returns>An <see cref="IActionResult"/> indicating the result of the operation. Returns <see cref="NoContentResult"/>
+        /// if the user is successfully deleted or already signed out; returns <see cref="ForbidResult"/> if the
+        /// operation is not permitted.</returns>
+        [HttpDelete("me")]
+        [Authorize]
+        public async Task<IActionResult> DeleteCurrentUser(CancellationToken cancellationToken)
+        {
+            var uid = userService.FindUser(User);
+
+            // Auth cookie exists but no linked app user.
+            if (uid is null || uid == Guid.Empty)
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return NoContent();
+            }
+
+            // Don't let test user off themself.
+            if (uid.Value == DevDataSeeder.TestUserId)
+            {
+                return Forbid();
+            }
+
+            // If somehow the user doesn't exist, just sign them out.
+            var user = await _dbContext.Users.FindAsync([uid.Value], cancellationToken);
+            if (user is null)
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return NoContent();
+            }
+
+            // Delete user and sign out.
+            _dbContext.Users.Remove(user);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return NoContent();
+        }
+
+        [HttpPost("updatereview/")]
+        [Authorize]
+        public async Task<IActionResult> LastResumeView(CancellationToken cancellationToken)
+        {
+            Guid? userId = userService.FindUser(User);
+            if(userId != null)
+            {
+                User user = _dbContext.Users.First(x => x.Id == userId);
+                user.LastResumesView = DateTimeOffset.UtcNow;
+                await _dbContext.SaveChangesAsync();
+                return Ok();
+            }
+            return BadRequest("userId was null");
         }
     }
 }
