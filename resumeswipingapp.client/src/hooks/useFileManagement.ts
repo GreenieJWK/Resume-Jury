@@ -78,9 +78,9 @@ export function useFileManagement() {
         return ResumeManagementService.downloadResume(id);
     };
 
-    const getRandomResume = async (): Promise<{ id: string; blob: Blob }> => {
-        return ResumeManagementService.downloadRandomResume();
-    };
+    // const getRandomResume = async (): Promise<{ id: string; blob: Blob }> => {
+    //     return ResumeManagementService.downloadRandomResume();
+    // };
 
     const openResumeInNewTab = async (id: string): Promise<void> => {
         setLastError(null);
@@ -117,7 +117,7 @@ export function useFileManagement() {
         uploadSelectedResume,
         uploadMultipleResumes,
         getResumeBlob,
-        getRandomResume,
+        // getRandomResume,
         openResumeInNewTab
     };
 }
