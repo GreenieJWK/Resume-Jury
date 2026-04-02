@@ -1,21 +1,32 @@
 // The component that allows users to search and select a NOC classification code.
 // The selected NOC code can be used as a filter for the resume swiping/judging process.
-// The value is saved via context and can be accessed in the ResumeJudgeView to filter the resumes accordingly.
+// The value is passed up to the parent component via the onSelectedNocCodeChange callback,
+// which can be used to update the selected NOC code in the context or state of the parent component.
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { NocClassificationSearchResultDto } from '../types/noc-classification-search-result-dto';
 import NocClassificationService from '../services/NocClassificationService';
 
 type NocClassificationPickerProps = {
     onSelectedNocCodeChange?: (nocCode: string | null) => void;
+    onSelectedNocChange?: (noc: NocClassificationSearchResultDto | null) => void;
+    initialSelectedNoc?: NocClassificationSearchResultDto | null;
 };
 
-const NocClassificationPicker = ({ onSelectedNocCodeChange }: NocClassificationPickerProps) => {
+const NocClassificationPicker = ({
+    onSelectedNocCodeChange,
+    onSelectedNocChange,
+    initialSelectedNoc = null,
+}: NocClassificationPickerProps) => {
     const [keywords, setKeywords] = useState('');
     const [results, setResults] = useState<NocClassificationSearchResultDto[]>([]);
     const [selectedIndex, setSelectedIndex] = useState<number>(-1);
-    const [selected, setSelected] = useState<NocClassificationSearchResultDto | null>(null);
+    const [selected, setSelected] = useState<NocClassificationSearchResultDto | null>(initialSelectedNoc);
     const [isSearching, setIsSearching] = useState(false);
+
+    useEffect(() => {
+        setSelected(initialSelectedNoc);
+    }, [initialSelectedNoc]);
 
     const handleSearch = async () => {
         const trimmed = keywords.trim();
@@ -46,19 +57,21 @@ const NocClassificationPicker = ({ onSelectedNocCodeChange }: NocClassificationP
         const picked = results[selectedIndex];
         setSelected(picked);
         onSelectedNocCodeChange?.(picked.code);
+        onSelectedNocChange?.(picked);
     };
 
     const handleClear = () => {
         setSelected(null);
         setSelectedIndex(-1);
         onSelectedNocCodeChange?.(null);
+        onSelectedNocChange?.(null);
     };
 
     return (
         <div className="card p-3">
             <form className="mb-2" onSubmit={handleSearchSubmit}>
                 <div className="mb-2">
-                    <label className="form-label mb-1">Search and select the resume filter by job:</label>
+                    <label className="form-label mb-1">Search and select occupation classification:</label>
                     <input
                         type="text"
                         className="form-control"

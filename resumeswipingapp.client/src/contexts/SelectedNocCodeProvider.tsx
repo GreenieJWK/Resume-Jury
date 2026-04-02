@@ -4,20 +4,34 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { SelectedNocCodeContext } from './SelectedNocCodeContext';
+import type { NocClassificationSearchResultDto } from '../types/noc-classification-search-result-dto';
 
 type SelectedNocCodeProviderProps = {
     children: ReactNode;
 };
 
 export const SelectedNocCodeProvider = ({ children }: SelectedNocCodeProviderProps) => {
-    const [selectedNocCode, setSelectedNocCode] = useState<string | null>(null);
+    const [selectedNocCode, setSelectedNocCodeState] = useState<string | null>(null);
+    const [selectedNocTitle, setSelectedNocTitle] = useState<string | null>(null);
+
+    const setSelectedNocCode = (nocCode: string | null) => {
+        setSelectedNocCodeState(nocCode);
+        setSelectedNocTitle(null);
+    };
+
+    const setSelectedNoc = (noc: NocClassificationSearchResultDto | null) => {
+        setSelectedNocCodeState(noc?.code ?? null);
+        setSelectedNocTitle(noc?.title ?? null);
+    };
 
     const value = useMemo(
         () => ({
             selectedNocCode,
+            selectedNocTitle,
             setSelectedNocCode,
+            setSelectedNoc,
         }),
-        [selectedNocCode]
+        [selectedNocCode, selectedNocTitle]
     );
 
     return (

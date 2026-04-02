@@ -25,8 +25,8 @@ namespace ResumeSwipingApp.Server.Controllers
 
     public class UnreadDto
     {
-        public List<Guid> unreadResumes = new List<Guid>();
-        public int countUpdates;
+        public List<Guid> UnreadResumes { get; set; } = new List<Guid>();
+        public int CountUpdates { get; set; }
     }
 
     [ApiController]
@@ -109,6 +109,30 @@ namespace ResumeSwipingApp.Server.Controllers
             return Ok(result);
         }
 
+        // Reset user's feedback history to allow rejudging resumes
+        [HttpPost("reset")]
+        public async Task<IActionResult> ResetFeedbackHistory(CancellationToken cancellationToken)
+        {
+            var userId = userService.FindUser(User);
+            if (userId == null || userId == Guid.Empty)
+            {
+                return Unauthorized("User not authenticated.");
+            }
+
+            var feedbacksToReset = await _dbContext.Feedbacks
+                .Where(f => f.JudgingUserId == userId)
+                .ToListAsync(cancellationToken);
+
+            foreach (var feedback in feedbacksToReset)
+            {
+                feedback.JudgingUserId = null;
+            }
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { feedbacksCleared = feedbacksToReset.Count });
+        }
+
         /*
          * Function : GetCountUnreadFeedback
          * Description : Used to check if a new feedback has come in. Returns the number of new feedbacks since the user last checked.
@@ -134,8 +158,8 @@ namespace ResumeSwipingApp.Server.Controllers
                 var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
                 UnreadDto unreadObj = new UnreadDto
                 {
-                    unreadResumes = updatedResumeList,
-                    countUpdates = countUpdates > 0 ? countUpdates : 0
+                    UnreadResumes = updatedResumeList,
+                    CountUpdates = countUpdates > 0 ? countUpdates : 0
                 };
 
                 return Ok(unreadObj);
