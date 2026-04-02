@@ -3,12 +3,23 @@ import { Link } from 'react-router-dom';
 import LoginModal from './LoginModal';
 import NotificationBadge from './NotificationBadge';
 import { useBanner } from '../hooks/useBanner'
+import UploadModal from '../UploadModal';
 
 const Navbar = () => {
     const [showLogin, setShowLogin] = useState(false);
     const [collapsed, setCollapsed] = useState(true);
 
     const newFeedbackCount = useBanner()
+
+    const [showUpload, setShowUpload] = useState(false);
+
+    const handleModalClose = () => {
+        setShowUpload(false);
+    };
+
+    const handleOpenUpload = () => {
+        setShowUpload(true);
+    };
     
 
     return (
@@ -42,8 +53,18 @@ const Navbar = () => {
                             <li className="nav-item"> 
                                 <Link className="nav-link" to="/resumes">Resumes</Link>
                             </li>
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/Upload">Upload</Link>
+
+                            <li className="nav-item" id="uploadButton">
+                                <a
+                                    className="nav-link"
+                                    href="#"
+                                    onClick={e => {
+                                        e.preventDefault();
+                                        handleOpenUpload();
+                                    }}
+                                >
+                                    Upload
+                                </a>
                             </li>
                             <li className="nav-item">
                                 <a
@@ -61,6 +82,7 @@ const Navbar = () => {
                     </div>
                 </div>
             </nav>
+            <UploadModal isOpen={showUpload} onClose={handleModalClose} />
             <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
         </>
     );
