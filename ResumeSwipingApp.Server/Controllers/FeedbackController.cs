@@ -31,6 +31,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
     [ApiController]
     [Route("api/feedback")]
+    [Authorize]
     public class FeedbackController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
@@ -57,7 +58,8 @@ namespace ResumeSwipingApp.Server.Controllers
 
             // get Id of the user
             var uid = userService.FindUser(User);
-            if (uid == null || uid == Guid.Empty) {
+            if (uid == null || uid == Guid.Empty)
+            {
                 // this check is almost definitely going to be changed when guests are implemented
                 Console.WriteLine("no user logged in, using seed account until guests are implemented");
                 var user = await _dbContext.Users
@@ -148,7 +150,7 @@ namespace ResumeSwipingApp.Server.Controllers
                 User user = _dbContext.Users.First(u => u.Id == userId);
                 var usersResumes = _dbContext.Resumes.Where(r => r.UserId == userId).ToListAsync().Result;
                 List<Guid> resumeIds = new List<Guid>();
-                 
+
                 foreach (Resume resume in usersResumes)
                 {
                     resumeIds.Add(resume.Id);
@@ -170,6 +172,23 @@ namespace ResumeSwipingApp.Server.Controllers
                 return BadRequest("userId was null");
             }
             //return Ok(result);
+        }
+
+        [HttpGet("getUpdates/")]
+        [Authorize]
+        public async Task<IActionResult> GetUpdates(CancellationToken cancellationToken)
+        {
+            Guid? userId = userService.FindUser(User);
+            if (userId != null)
+            {
+                User user = _dbContext.Users.First(u => u.Id == userId);
+                var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
+                return Ok(updatedResumeList);
+            }
+            else
+            {
+                return BadRequest("userId was null");
+            }
         }
     }
 }

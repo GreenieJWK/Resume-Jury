@@ -11,6 +11,7 @@ namespace ResumeSwipingApp.Server.Controllers
 {
     [ApiController]
     [Route("api/stats")]
+    [Authorize(Roles = "User")]
     public class StatController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
@@ -25,13 +26,14 @@ namespace ResumeSwipingApp.Server.Controllers
             public int DislikeTotal { get; set; } = 0;
             public int TimeAverage { get; set; } = 0;
             public double DistanceAverage { get; set; } = 0;
+            public bool IsUpdated {get; set; } = false;
         }
 
         // a list of these to hold all resumes with feedback summary
         public class ResumeSummaryDto
         {
             public Guid Id { get; set; }
-            public string FileName { get; set; }
+            public string FileName { get; set; } = string.Empty;
             public DateTimeOffset UploadedAt { get; set; }
             public string FriendlyName { get; set; }
             public string? NocCode { get; set; }
@@ -65,23 +67,43 @@ namespace ResumeSwipingApp.Server.Controllers
 
             var resume = _dbContext.Resumes.Where(r => r.Id.Equals(resumeId)).Include(resume => resume.Feedbacks).SingleOrDefault();
 
+            User? user = null;
+            Guid? userId = userService.FindUser(User);
+            if (userId != null)
+            {
+                user = _dbContext.Users.First(u => u.Id == userId);
+                
+                //var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
+                //return Ok(updatedResumeList);
+            }
+            
+
             if (resume is null)
             {
                 Console.WriteLine("Resume does not exist");
             }
             else
             {
+                bool updated = false;
                 foreach(var f in resume.Feedbacks)
                 {
                     if (f.IsLiked == true) { likeCount++;}
                     else { dislikeCount++;}
                     timeTotal = timeTotal + f.ViewingDuration;
                     distanceTotal = distanceTotal + f.ViewingDistance;
+                    if(user != null)
+                    {
+                        if (f.CreatedAt > user.LastResumesView)
+                        {
+                            updated = true;
+                        }
+                    }
                 }
                 resumeStats.ResumeID = resumeId;
                 resumeStats.ViewTotal = likeCount + dislikeCount;
                 resumeStats.LikeTotal = likeCount;
                 resumeStats.DislikeTotal = dislikeCount;
+                resumeStats.IsUpdated = updated;
                 if (resumeStats.ViewTotal > 0)
                 {
                     resumeStats.TimeAverage = timeTotal / resumeStats.ViewTotal;

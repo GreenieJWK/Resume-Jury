@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace ResumeSwipingApp.Server.Controllers
 {
     [ApiController]
     [Route("api/resumes")]
+    [Authorize]
     public class ResumesController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
@@ -24,6 +26,7 @@ namespace ResumeSwipingApp.Server.Controllers
         // put into database
         // save the change in database
         [HttpPost("upload")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> Upload([FromForm] IFormFile file, CancellationToken cancellationToken)
         {
             if (file is null || file.Length == 0)
@@ -180,6 +183,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
         // Update friendly name
         [HttpPatch("{id}/friendly-name")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> UpdateFriendlyName(string id, [FromBody] UpdateFriendlyNameRequest request, CancellationToken cancellationToken)
         {
             if (!Guid.TryParse(id, out var resumeGuid))
@@ -266,6 +270,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
         // Delete resume
         [HttpDelete("{id}")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
         {
             if (!Guid.TryParse(id, out var resumeGuid))

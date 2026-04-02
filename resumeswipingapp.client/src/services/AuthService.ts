@@ -17,6 +17,15 @@ export const authService = {
         });
     },
 
+    // Send Guest login request to server to create HttpOnly cookie
+    async continueAsGuest(): Promise<void> {
+        await apiFetch<void>('/api/auth/guest-sign-in', {
+            method: 'POST',
+            body: JSON.stringify({ "temp": "test" }),
+            responseType: 'void'
+        });
+    },
+
     // login to user account, creating one if not pre-existing
     async login(idToken: string): Promise<void> {
         const res = await apiFetch<void>('/api/user/login', {
