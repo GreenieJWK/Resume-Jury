@@ -31,6 +31,7 @@ class ResumeManagementService {
             totalDislikes: s.stats.dislikeTotal,
             averageViewingSeconds: s.stats.timeAverage,
             averageViewingDistance: s.stats.distanceAverage,
+            hasNewFeedback: s.stats.isUpdated,
         }));
     }
 

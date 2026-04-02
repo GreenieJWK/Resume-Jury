@@ -10,4 +10,5 @@ export default interface ResumeStats {
     totalDislikes: number;
     averageViewingSeconds: number;
     averageViewingDistance: number;
+    isUpdated: boolean;
 }

@@ -5,6 +5,7 @@ export interface StatDto {
   dislikeTotal: number;
   timeAverage: number;
   distanceAverage: number;
+  isUpdated: boolean;
 }
 
 export interface ResumeSummaryDto {
