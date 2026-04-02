@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using ResumeSwipingApp.Server.Controllers.Utilities;
 using ResumeSwipingApp.Server.Data;
 using ResumeSwipingApp.Server.Models;
+using System.Collections;
 using System.Text.Json;
+using static ResumeSwipingApp.Server.Controllers.StatController;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
@@ -19,6 +21,12 @@ namespace ResumeSwipingApp.Server.Controllers
         public bool Opinion { get; set; }
         public int ViewDuration { get; set; }
         public double ViewDistance { get; set; }
+    }
+
+    public class UnreadDto
+    {
+        public List<Guid> unreadResumes = new List<Guid>();
+        public int countUpdates;
     }
 
     [ApiController]
@@ -109,7 +117,7 @@ namespace ResumeSwipingApp.Server.Controllers
         [Authorize]
         public async Task<IActionResult> GetCountUnreadFeedback(CancellationToken cancellationToken)
         {
-            int result = 0;
+            //int result = 0;
             Guid? userId = userService.FindUser(User);
             if (userId != null)
             {
@@ -121,14 +129,23 @@ namespace ResumeSwipingApp.Server.Controllers
                 {
                     resumeIds.Add(resume.Id);
                 }
+
                 int countUpdates = _dbContext.Feedbacks.Count(f => f.CreatedAt > user.LastResumesView && resumeIds.Contains(f.ResumeId));
-                result = countUpdates > 0 ? countUpdates : 0;
+                var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
+                UnreadDto unreadObj = new UnreadDto
+                {
+                    unreadResumes = updatedResumeList,
+                    countUpdates = countUpdates > 0 ? countUpdates : 0
+                };
+
+                return Ok(unreadObj);
+                //result = countUpdates > 0 ? countUpdates : 0;
             }
             else
             {
                 return BadRequest("userId was null");
             }
-            return Ok(result);
+            //return Ok(result);
         }
     }
 }
