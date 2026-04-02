@@ -1,6 +1,16 @@
-import {Link} from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useBanner } from './hooks/useBanner'
+import Badge from '@mui/material/Badge'
+import MailIcon from '@mui/icons-material/Mail'
+
 
 const Banner = () => {
+
+    const newFeedbackCount = useBanner()
+
+    useEffect(() => {
+    }, [])
 
     return (
         <div id="Banner">
@@ -21,6 +31,7 @@ const Banner = () => {
                     <Link className="Button" id="BannerAccountButton" to="/Account">Account</Link>
                 </nav>
 
+                
                 <nav>
                     <Link className="Button" id="BannerResumesButton" to="/MyResumes">MyResumes</Link>
                 </nav>

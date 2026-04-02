@@ -122,5 +122,20 @@ namespace ResumeSwipingApp.Server.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return NoContent();
         }
+
+        [HttpPost("updatereview/")]
+        [Authorize]
+        public async Task<IActionResult> LastResumeView(CancellationToken cancellationToken)
+        {
+            Guid? userId = userService.FindUser(User);
+            if(userId != null)
+            {
+                User user = _dbContext.Users.First(x => x.Id == userId);
+                user.LastResumesView = DateTimeOffset.UtcNow;
+                await _dbContext.SaveChangesAsync();
+                return Ok();
+            }
+            return BadRequest("userId was null");
+        }
     }
 }

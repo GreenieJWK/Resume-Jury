@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import LoginModal from './LoginModal';
+import Badge from '@mui/material/Badge'
+import MailIcon from '@mui/icons-material/Mail'
+import { useBanner } from '../hooks/useBanner'
 
 const Navbar = () => {
     const [showLogin, setShowLogin] = useState(false);
     const [collapsed, setCollapsed] = useState(true);
+
+    const newFeedbackCount = useBanner()
+
+    useEffect(() => {
+        console.log(newFeedbackCount)
+    }, [])
+    
 
     return (
         <>
@@ -31,8 +41,12 @@ const Navbar = () => {
                             <li className="nav-item">
                                 <Link className="nav-link" to="/account">Account</Link>
                             </li>
-                            <li className="nav-item">
+                            
+                            <li className="nav-item"> 
                                 <Link className="nav-link" to="/resumes">Resumes</Link>
+                                <Badge badgeContent={newFeedbackCount} color="primary">
+                                    <MailIcon color="action" />
+                                </Badge>
                             </li>
                             <li className="nav-item">
                                 <Link className="nav-link" to="/Upload">Upload</Link>

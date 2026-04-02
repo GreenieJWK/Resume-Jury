@@ -54,6 +54,18 @@ export const authService = {
         } catch {
             return false;
         }
+    },
+
+    async updateReview() : Promise<boolean>{
+        try {
+            await apiFetch('/api/user/updatereview/', {
+                method: 'POST'
+            });
+            return true;
+        }
+        catch {
+            return false;
+        }
     }
 };
 
