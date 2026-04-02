@@ -25,8 +25,8 @@ namespace ResumeSwipingApp.Server.Controllers
 
     public class UnreadDto
     {
-        public List<Guid> unreadResumes = new List<Guid>();
-        public int countUpdates;
+        public List<Guid> UnreadResumes { get; set; } = new List<Guid>();
+        public int CountUpdates { get; set; }
     }
 
     [ApiController]
@@ -158,8 +158,8 @@ namespace ResumeSwipingApp.Server.Controllers
                 var updatedResumeList = _dbContext.Resumes.Where(r => r.Feedbacks.Any(r => r.CreatedAt > user.LastResumesView) && r.UserId == user.Id).Select(r => r.Id).ToList();
                 UnreadDto unreadObj = new UnreadDto
                 {
-                    unreadResumes = updatedResumeList,
-                    countUpdates = countUpdates > 0 ? countUpdates : 0
+                    UnreadResumes = updatedResumeList,
+                    CountUpdates = countUpdates > 0 ? countUpdates : 0
                 };
 
                 return Ok(unreadObj);
