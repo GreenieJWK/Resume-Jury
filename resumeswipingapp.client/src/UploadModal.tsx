@@ -13,15 +13,21 @@ interface UploadModalProps {
 
 const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComplete }) => {
 
-
-
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     // const [resumeID, setResumeID] = useState<string | null>(null);
     const [resumeURL, setResumeURL] = useState<string | null>(null);
     const [uploadedResume, setUploadedResume] = useState<ResumeStats | null>(null);
     const [fileInputKey, setFileInputKey] = useState(0);
 
-    const resetUseSates = () => {
+    // minimal feedback state
+    const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
+    const [uploadMessage, setUploadMessage] = useState<string>('');
+
+    const resetUploadState = () => {
+        if (resumeURL) {
+            URL.revokeObjectURL(resumeURL);
+        }
+
         setResumeFile(null);
         // setResumeID(null);
         setResumeURL(null);
@@ -31,8 +37,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
         setFileInputKey((currentKey) => currentKey + 1);
     };
 
-    const resetUseSates = () =>
-    {
+    const resetUseSates = () => {
         resetUploadState();
         onClose();
     }
@@ -44,13 +49,8 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
     // get the uploaded resume by its id
     const getUploadedResume = async (id: string) => {
         try {
-
-            if (resumeID) {
-                const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${resumeID}`);
-                setuploadedResume(resume);
-                console.log(resumeID);
-            }
-
+            const resume = await apiFetch<ResumeStats>(`api/stats/getSingleResumeStats/${id}`);
+            setUploadedResume(resume);
         }
         catch (error) {
             console.error("Error fetching resume stats from upload page:", error);
@@ -63,7 +63,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
         if (files) {
             const resume = files[0];
             const resumeURL = URL.createObjectURL(resume);
-            setResumeURL(resumeURL + "#view=FitH");
+            setResumeURL(resumeURL);
             setResumeFile(resume);
             setUploadState('idle');
             setUploadMessage('');
@@ -72,7 +72,14 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
 
     // upload the resume to database if we have a file
     const uploadResume = async () => {
-        if (resumeFile != null) {
+        if (resumeFile == null) {
+            setUploadState('error');
+            setUploadMessage('Please select a file first.');
+            return;
+        }
+
+        setUploadState('uploading');
+        setUploadMessage('Uploading...');
 
         try {
             const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
@@ -81,67 +88,54 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
             onUploadComplete?.(id);
             await getUploadedResume(id);
 
-                setResumeID(uploadedResumeID.id);
-                uploadedResumeId(uploadedResumeID.id);
-            }
-
-            catch {
-                console.log("Upload Failed - Resume Upload Page");
-                setResumeID(null);
-            }
-
-            finally {
-                getUploadedResume();
-            }
+            setUploadState('success');
+            setUploadMessage('Upload successful.');
         }
-
+        catch {
+            setUploadState('error');
+            setUploadMessage('Upload failed. Please try again.');
+        }
     }
-
-
-
-
-
 
     return (
         <>
             <Modal isOpen={isOpen} onClose={resetUseSates}>
                 <div className="container-fluid">
                     <div className="row">
+                <label id="dropArea">
+                    Select a file
+                    <input key={fileInputKey} id='fileUpload' type='file' onChange={handleInputedResume}></input>
+                </label>
+                <div className="mb-2">
+                    <button className="uploadButton btn btn-primary" onClick={uploadResume} disabled={uploadState === 'uploading'}>
+                        {uploadState === 'uploading' ? 'Uploading...' : 'Upload'}
+                    </button>
+                </div>
 
+                {uploadMessage && (
+                    <div className={`mb-2 small ${uploadState === 'success' ? 'text-success' : uploadState === 'error' ? 'text-danger' : 'text-muted'}`}>
+                        {uploadMessage}
+                    </div>
+                )}
 
-                        <div className="mb-3">
-                            <input className="form-control" id='fileUpload' type='file' onChange={handleInputedResume}></input>
+                <div className="row g-2" id="uploadedResume">
+                    {resumeURL && (
+                        <div className="col-12 col-md-6 m-2" >
+                            <div className="embed-responsive embed-responsive-21by9">
+                                <iframe id="pdfView" className="embed-responsive-item" height="450vh" width="650vh" src={resumeURL} />
+                            </div>
                         </div>
+                    )}
 
-                        
-                        <div className="row g-2" id="uploadedResume">
-                            {resumeURL && (
-                                <div className="col-12 col-md-6 m-2" >
-                                    <div className="embed-responsive embed-responsive-21by9">
-                                        <iframe id="pdfView" className="embed-responsive-item" height="450vh" width="650vh" src={resumeURL} />
-                                    </div>
-                                </div>
-                            )}
-
-                      
-
-                       
-                            {uploadedResume && (
-                                <div className="col-12 col-md-4 m-2 ms-auto">
-                                    <ResumeDetail {...uploadedResume} />
-                                </div>
-                            )}
+                    {uploadedResume && (
+                        <div className="col-12 col-md-4 m-2 ms-auto">
+                            <ResumeDetail {...uploadedResume} onDelete={handleUploadedResumeDeleted} />
                         </div>
-
-                        <div className="mb-2">
-                            <button className="uploadButton btn btn-primary" onClick={uploadResume}>Upload</button>
-                        </div>
+                    )}
+                    </div>
                     </div>
                 </div>
             </Modal>
-
-
-
         </>
     );
 }
