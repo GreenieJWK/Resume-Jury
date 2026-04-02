@@ -8,15 +8,18 @@ import Navbar from './components/Navbar';
 import { Outlet } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { SelectedNocCodeProvider } from './contexts/SelectedNocCodeProvider';
+import { AccountTypeProvider } from './contexts/AccountTypeProvider';
 
 function App() {
     return (
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
             <SelectedNocCodeProvider>
-                <Navbar />
-                <div className="container mt-4">
-                    <Outlet />
-                </div>
+                <AccountTypeProvider>
+                    <Navbar />
+                    <div className="container mt-4">
+                        <Outlet />
+                    </div>
+                </AccountTypeProvider>
             </SelectedNocCodeProvider>
         </GoogleOAuthProvider>
     );

@@ -3,6 +3,8 @@ export default interface ResumeStats {
     fileName: string;
     friendlyName: string;
     uploadedAt: string;
+    nocCode: string | null;
+    nocTitle: string | null;
     totalView: number;
     totalLikes: number;
     totalDislikes: number;

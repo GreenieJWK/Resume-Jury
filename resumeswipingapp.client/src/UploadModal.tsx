@@ -8,31 +8,41 @@ import { apiFetch } from "./utils/api";
 interface UploadModalProps {
     isOpen: boolean;
     onClose: () => void;
-    uploadedResumeId: (input: string) => void;
+    onUploadComplete?: (input: string) => void;
 }
 
-const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResumeId }) => {
+const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComplete }) => {
 
 
 
     const [resumeFile, setResumeFile] = useState<File | null>(null);
-    const [resumeID, setResumeID] = useState<string | null>(null);
+    // const [resumeID, setResumeID] = useState<string | null>(null);
     const [resumeURL, setResumeURL] = useState<string | null>(null);
-    const [uploadedResume, setuploadedResume] = useState<ResumeStats | null>(null);
+    const [uploadedResume, setUploadedResume] = useState<ResumeStats | null>(null);
+    const [fileInputKey, setFileInputKey] = useState(0);
 
     const resetUseSates = () => {
         setResumeFile(null);
-        setResumeID(null);
+        // setResumeID(null);
         setResumeURL(null);
-        setuploadedResume(null);
+        setUploadedResume(null);
+        setUploadState('idle');
+        setUploadMessage('');
+        setFileInputKey((currentKey) => currentKey + 1);
+    };
+
+    const resetUseSates = () =>
+    {
+        resetUploadState();
         onClose();
     }
 
+    const handleUploadedResumeDeleted = () => {
+        resetUploadState();
+    };
 
     // get the uploaded resume by its id
-    const getUploadedResume = async () => {
-
-
+    const getUploadedResume = async (id: string) => {
         try {
 
             if (resumeID) {
@@ -44,8 +54,6 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
         }
         catch (error) {
             console.error("Error fetching resume stats from upload page:", error);
-            console.log(resumeID?.toString());
-
         }
     }
 
@@ -57,6 +65,8 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
             const resumeURL = URL.createObjectURL(resume);
             setResumeURL(resumeURL + "#view=FitH");
             setResumeFile(resume);
+            setUploadState('idle');
+            setUploadMessage('');
         };
     };
 
@@ -64,8 +74,12 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
     const uploadResume = async () => {
         if (resumeFile != null) {
 
-            try {
-                const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
+        try {
+            const uploadedResumeID = await ResumeManagementService.uploadResume(resumeFile);
+            const id = uploadedResumeID.id;
+
+            onUploadComplete?.(id);
+            await getUploadedResume(id);
 
                 setResumeID(uploadedResumeID.id);
                 uploadedResumeId(uploadedResumeID.id);
@@ -89,9 +103,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
 
     return (
-
         <>
-
             <Modal isOpen={isOpen} onClose={resetUseSates}>
                 <div className="container-fluid">
                     <div className="row">
@@ -131,7 +143,6 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, uploadedResu
 
 
         </>
-
     );
 }
 export default UploadModal;

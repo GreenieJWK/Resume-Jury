@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace ResumeSwipingApp.Server.Controllers
 {
     [ApiController]
     [Route("api/resumes")]
+    [Authorize]
     public class ResumesController(AppDbContext dbContext) : ControllerBase
     {
         private readonly AppDbContext _dbContext = dbContext;
@@ -24,6 +26,7 @@ namespace ResumeSwipingApp.Server.Controllers
         // put into database
         // save the change in database
         [HttpPost("upload")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> Upload([FromForm] IFormFile file, CancellationToken cancellationToken)
         {
             if (file is null || file.Length == 0)
@@ -105,14 +108,14 @@ namespace ResumeSwipingApp.Server.Controllers
         public async Task<IActionResult> Random(string category, CancellationToken cancellationToken)
         {
             var query = _dbContext.Resumes.AsQueryable();
-            
+
             //if (category != "0")
             //{
             //    var filteredNocList = NocSearchService.SearchByDefinitionAsync(category).Result;
             //    var ids = filteredNocList.Select(n => n.Id as int?).ToList();
             //    query = query.Where(r => ids.Contains(r.NocId));
             //}
-            
+
 
             //get a random resume from _dbContext.Resumes
             var resume = await query
@@ -180,6 +183,7 @@ namespace ResumeSwipingApp.Server.Controllers
 
         // Update friendly name
         [HttpPatch("{id}/friendly-name")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> UpdateFriendlyName(string id, [FromBody] UpdateFriendlyNameRequest request, CancellationToken cancellationToken)
         {
             if (!Guid.TryParse(id, out var resumeGuid))
@@ -200,8 +204,73 @@ namespace ResumeSwipingApp.Server.Controllers
             return Ok();
         }
 
+        // Update resume NOC classification
+        [HttpPatch("{id}/noc")]
+        public async Task<IActionResult> UpdateResumeNoc(
+            string id,
+            [FromBody] UpdateResumeNocRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParse(id, out var resumeGuid))
+            {
+                return BadRequest("Invalid resume id.");
+            } // Check if resume ID is a valid GUID.
+
+            var resume = await _dbContext.Resumes.FindAsync([resumeGuid], cancellationToken);
+
+            if (resume is null)
+            {
+                return NotFound();
+            } // Check if resume exists.
+
+            var userId = userService.FindUser(User); // Get the user ID of the currently logged-in user from the User claims.
+            if (userId == null || userId == Guid.Empty) // Allow test account access for now.
+            {
+                Console.WriteLine("No user logged in, using test account.");
+                var user = await _dbContext.Users
+                    .SingleOrDefaultAsync(u => u.Id == DevDataSeeder.TestUserId, cancellationToken);
+
+                if (user is null)
+                {
+                    return BadRequest("Must be logged in to update resume NOC.");
+                }
+
+                userId = user.Id;
+            }
+
+            if (resume.UserId != userId)
+            {
+                return Forbid();
+            } // Ensure that the user owns the resume before allowing NOC updates.
+
+            var normalizedNocCode = request.NocCode?.Trim(); // Trim whitespaces.
+
+            if (string.IsNullOrWhiteSpace(normalizedNocCode))
+            {
+                resume.NocId = null;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+
+                return Ok(new UpdateResumeNocResponse(null, null));
+            } // If the NOC code is empty or null, remove the NOC association from the resume.
+
+            var noc = await _dbContext.NocClassifications
+                .AsNoTracking()
+                .SingleOrDefaultAsync(x => x.Code == normalizedNocCode, cancellationToken); // Check if the provided NOC code exists.
+
+            if (noc is null)
+            {
+                return BadRequest("NOC code not found.");
+            }
+
+            resume.NocId = noc.Id;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new UpdateResumeNocResponse(noc.Code, noc.Title));
+        }
+
         // Delete resume
         [HttpDelete("{id}")]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
         {
             if (!Guid.TryParse(id, out var resumeGuid))
@@ -224,4 +293,6 @@ namespace ResumeSwipingApp.Server.Controllers
     }
 
     public record UpdateFriendlyNameRequest(string? FriendlyName);
+    public record UpdateResumeNocRequest(string? NocCode);
+    public record UpdateResumeNocResponse(string? NocCode, string? NocTitle);
 }

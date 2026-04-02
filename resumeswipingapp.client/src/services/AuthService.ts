@@ -17,6 +17,15 @@ export const authService = {
         });
     },
 
+    // Send Guest login request to server to create HttpOnly cookie
+    async continueAsGuest(): Promise<void> {
+        await apiFetch<void>('/api/auth/guest-sign-in', {
+            method: 'POST',
+            body: JSON.stringify({ "temp": "test" }),
+            responseType: 'void'
+        });
+    },
+
     // login to user account, creating one if not pre-existing
     async login(idToken: string): Promise<void> {
         const res = await apiFetch<void>('/api/user/login', {
@@ -36,6 +45,14 @@ export const authService = {
         });
     },
 
+    // Delete current user account
+    async deleteAccount(): Promise<void> {
+        await apiFetch<void>('/api/user/me', {
+            method: 'DELETE',
+            responseType: 'void'
+        });
+    },
+
     // Check authentication by querying /api/auth/me
     async isAuthenticated(): Promise<boolean> {
         try {
@@ -44,6 +61,18 @@ export const authService = {
             });
             return true;
         } catch {
+            return false;
+        }
+    },
+
+    async updateReview() : Promise<boolean>{
+        try {
+            await apiFetch('/api/user/updatereview/', {
+                method: 'POST'
+            });
+            return true;
+        }
+        catch {
             return false;
         }
     }

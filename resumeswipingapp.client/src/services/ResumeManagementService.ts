@@ -10,6 +10,11 @@ export class NoResumeAvailableError extends Error {
     }
 }
 
+export interface UpdateResumeNocResponse {
+    nocCode: string | null;
+    nocTitle: string | null;
+}
+
 class ResumeManagementService {
     static async fetchAllResumeStats(): Promise<ResumeStats[]> {
         const summaries = await apiFetch<ResumeSummaryDto[]>(`/api/stats/getAllResumeStats`);
@@ -19,6 +24,8 @@ class ResumeManagementService {
             fileName: s.fileName,
             friendlyName: s.friendlyName,
             uploadedAt: s.uploadedAt,
+            nocCode: s.nocCode,
+            nocTitle: s.nocTitle,
             totalView: s.stats.viewTotal,
             totalLikes: s.stats.likeTotal,
             totalDislikes: s.stats.dislikeTotal,
@@ -32,6 +39,13 @@ class ResumeManagementService {
             method: 'PATCH',
             body: JSON.stringify({ friendlyName: newName }),
             responseType: 'void',
+        });
+    }
+
+    static async updateResumeNoc(resumeId: string, nocCode: string | null): Promise<UpdateResumeNocResponse> {
+        return await apiFetch<UpdateResumeNocResponse>(`/api/resumes/${resumeId}/noc`, {
+            method: 'PATCH',
+            body: JSON.stringify({ nocCode }),
         });
     }
 

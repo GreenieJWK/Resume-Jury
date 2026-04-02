@@ -4,10 +4,13 @@
 // The useSelectedNocCode hook is used for the components to access the selected NOC code.
 
 import { createContext, useContext } from 'react';
+import type { NocClassificationSearchResultDto } from '../types/noc-classification-search-result-dto';
 
 type SelectedNocCodeContextValue = {
     selectedNocCode: string | null;
+    selectedNocTitle: string | null;
     setSelectedNocCode: (nocCode: string | null) => void;
+    setSelectedNoc: (noc: NocClassificationSearchResultDto | null) => void;
 };
 
 export const SelectedNocCodeContext = createContext<SelectedNocCodeContextValue | undefined>(undefined);

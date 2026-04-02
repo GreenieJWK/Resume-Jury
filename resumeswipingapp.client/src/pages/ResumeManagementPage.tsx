@@ -3,6 +3,7 @@ import FileManagement from "../components/FileManagement";
 import ResumeDetail from "../components/ResumeDetail";
 import type ResumeStats from "../types/resume-stats";
 import ResumeManagementService from "../services/ResumeManagementService";
+import AuthService from "../services/AuthService";
 
 //const dummyResumes: ResumeStats[] = [
 //  {
@@ -49,11 +50,15 @@ const ResumeManagementPage: React.FC = () => {
      const fetchResumes = async () => {
        try {
          const data = await ResumeManagementService.fetchAllResumeStats();
-         setResumes(data);
+           setResumes(data);
+           if (await !AuthService.updateReview()) {
+               throw "Update Review failed"
+           }
        } catch (error) {
            console.error("Error fetching resume stats:", error);
          setResumes([]);
        } finally {
+         
          setLoading(false);
        }
      };
