@@ -1,5 +1,6 @@
 import {useCallback, useState, useEffect } from 'react'
 import FeedbackService from '../services/FeedbackService'
+import { useLocation } from 'react-router-dom';
 
 export function useBanner() {
     const [newFeedbackCount, setNewFeedbackCount] = useState<number | null>(null)
@@ -13,6 +14,18 @@ export function useBanner() {
             console.error("getFeedbackCount :" + error)
         }
     }, [])
+
+    const location = useLocation();
+
+    // With return, we will be checking if user is leaving the resumes page. If so, we can clear the badge.
+    useEffect(() => {
+        return () => {
+            console.log('Location changed!', location.pathname);
+            if (location.pathname === '/resumes') {
+                setNewFeedbackCount(0);
+            }
+        }
+    }, [location, getFeedbackCount]);
 
     
     // Refresh when:

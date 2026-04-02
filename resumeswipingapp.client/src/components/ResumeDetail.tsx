@@ -22,6 +22,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     totalDislikes,
     averageViewingSeconds,
     averageViewingDistance,
+    hasNewFeedback,
     onDelete,
 }) => {
     const { openResumeInNewTab } = useFileManagement();
@@ -133,7 +134,8 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     };
 
     return (
-        <div className="card h-100">
+        // If hasNewFeedback is true, add a blue border to indicate new feedback is available border border-info border-5
+        <div className={"card h-100 " + (hasNewFeedback ? "border border-info border-5" : "")}>
             <div className="card-body">
                 <div><strong>File Name:</strong> {fileName}</div>
 
