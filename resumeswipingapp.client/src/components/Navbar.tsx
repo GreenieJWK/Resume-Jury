@@ -63,21 +63,22 @@ const Navbar = () => {
                         aria-label="Toggle navigation"
                         onClick={() => setCollapsed(!collapsed)}
                     >
-                        <span className="navbar-toggler-icon"></span>
+                        <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
+                            <span className="navbar-toggler-icon"></span>
+                        </NotificationBadge>
                     </button>
                     <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
                         <ul className="navbar-nav ms-auto d-flex flex-lg-row flex-column gap-3">
-                            <li className="nav-item d-flex align-items-center">
-                                <NotificationBadge count={newFeedbackCount} label="New feedback" iconClassName="bi bi-envelope-fill" />
-                            </li>
                             <li className="nav-item">
                                 <Link className="nav-link" to="/">Home</Link>
                             </li>
                             <li className="nav-item">
                                 <Link className="nav-link" to="/account">Account</Link>
                             </li>
-                            <li className="nav-item"> 
-                                <Link className="nav-link" to="/resumes">Resumes</Link>
+                            <li className="nav-item">
+                                <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
+                                    <Link className="nav-link" to="/resumes">Resumes</Link>
+                                </NotificationBadge>
                             </li>
                             <li className="nav-item">
                                 <Link className="nav-link" to="/Upload">Upload</Link>

@@ -1,24 +1,30 @@
+import type { ReactNode } from 'react';
+
 type NotificationBadgeProps = {
     count: number | null;
     label?: string;
-    iconClassName?: string;
     hideZero?: boolean;
+    children: ReactNode;
+    containerClassName?: string;
+    badgeClassName?: string;
 };
 
 const NotificationBadge = ({
     count,
     label = 'Notifications',
-    iconClassName = 'bi bi-bell-fill',
-    hideZero = true
+    hideZero = true,
+    children,
+    containerClassName = 'position-relative d-inline-flex align-items-center',
+    badgeClassName = 'position-absolute top-0 start-100 translate-middle badge text-bg-info text-muted rounded-pill'
 }: NotificationBadgeProps) => {
     const safeCount = count ?? 0;
     const shouldShowBadge = count !== null && (!hideZero || safeCount > 0);
 
     return (
-        <span className="position-relative d-inline-flex align-items-center" aria-label={label}>
-            <i className={iconClassName} aria-hidden="true"></i>
+        <span className={containerClassName} aria-label={label}>
+            {children}
             {shouldShowBadge && (
-                <span className="position-absolute top-0 start-100 translate-middle badge text-bg-danger rounded-pill">
+                <span className={badgeClassName}>
                     {safeCount}
                     <span className="visually-hidden">{label}</span>
                 </span>
