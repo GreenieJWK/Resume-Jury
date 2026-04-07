@@ -32,6 +32,15 @@ const ResumeJudgeView = () => {
     useEffect(() => {
         // Initialize start time on mount
         viewStartedAtRef.current = Date.now();
+        // reload resume on auth change
+        const handleAuthChanged = () => {
+            void loadNextResume(selectedNocCode);
+        };
+        window.addEventListener('auth-changed', handleAuthChanged);
+        return () => {
+            window.removeEventListener('auth-changed', handleAuthChanged);
+        };
+        // only want event listener to fire once on mount, disable eslint warning if it stops deployment
     }, []);
 
     const scrollDistanceRef = useRef<number>(0);

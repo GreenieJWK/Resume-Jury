@@ -1,15 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import LoginModal from './LoginModal';
 import NotificationBadge from './NotificationBadge';
 import { useBanner } from '../hooks/useBanner'
+import { useAccountType } from '../contexts/AccountTypeContext';
 
 const Navbar = () => {
-    const [showLogin, setShowLogin] = useState(false);
+    const { accountType } = useAccountType();
+    const [showLogin, setShowLogin] = useState(accountType == "null" ? true : false);
     const [collapsed, setCollapsed] = useState(true);
 
     const newFeedbackCount = useBanner()
-    
+
+    useEffect(() => {
+        // re-display login modal if auth changed to no user logged in
+        const handleAuthChanged = () => {
+            if (accountType == "null") {
+                setShowLogin(true);
+            }
+        };
+        window.addEventListener('auth-changed', handleAuthChanged);
+        return () => {
+            window.removeEventListener('auth-changed', handleAuthChanged);
+        };
+        // only want event listener to fire once on mount, disable eslint warning if it stops deployment
+    }, []);
 
     return (
         <>

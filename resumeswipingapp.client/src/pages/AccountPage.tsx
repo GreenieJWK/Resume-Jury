@@ -4,6 +4,7 @@ import FeedbackService from '../services/FeedbackService';
 import { apiFetch } from '../utils/api';
 import NocClassificationPicker from '../components/NocClassificationPicker';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
+import { useAccountType } from '../contexts/AccountTypeContext';
 
 type AccountUser = {
     name: string;
@@ -19,6 +20,7 @@ const AccountView = () => {
     const [resetMessage, setResetMessage] = useState('');
     const [error, setError] = useState('');
     const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
+    const { /*accountType,*/ setAccountType } = useAccountType();
 
     useEffect(() => {
         const loadUser = async () => {
@@ -73,6 +75,7 @@ const AccountView = () => {
         try {
             await authService.signOut();
             setUser(null);
+            setAccountType("null");
             window.dispatchEvent(new Event('auth-changed'));
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
@@ -100,6 +103,7 @@ const AccountView = () => {
         try {
             await authService.deleteAccount();
             setUser(null);
+            setAccountType("null");
             window.dispatchEvent(new Event('auth-changed'));
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
@@ -111,6 +115,7 @@ const AccountView = () => {
 
             if (message.includes('(401)')) {
                 setUser(null);
+                setAccountType("null");
                 window.dispatchEvent(new Event('auth-changed'));
                 return;
             }

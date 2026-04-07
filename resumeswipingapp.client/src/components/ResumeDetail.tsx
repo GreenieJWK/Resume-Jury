@@ -245,7 +245,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                     </div>
                 )}
 
-                <Modal isOpen={isNocModalOpen} onClose={handleCloseNocModal}>
+                <Modal isOpen={isNocModalOpen} onClose={handleCloseNocModal} disableClose={false}>
                     <h2 className="h5 mb-3">Edit NOC classification</h2>
 
                     <NocClassificationPicker

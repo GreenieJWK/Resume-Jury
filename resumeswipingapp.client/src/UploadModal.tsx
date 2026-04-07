@@ -101,7 +101,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={resetUseSates}>
+            <Modal isOpen={isOpen} onClose={resetUseSates} disableClose={false}>
                 <label id="dropArea">
                     Select a file
                     <input key={fileInputKey} id='fileUpload' type='file' onChange={handleInputedResume}></input>

@@ -10,7 +10,7 @@ interface LoginModalProps {
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-    const { /*accountType,*/ setAccountType } = useAccountType();
+    const { accountType, setAccountType } = useAccountType();
 
     const handleGoogleSignInSuccess = (_idToken: string) => {
         setAccountType("User");
@@ -32,8 +32,16 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         console.error('Guest Sign In failed');
     };
 
+    // don't allow the sign-in modal to be closed via the X button if no account is in use
+    const forcedSignInCheck = () => {
+        if (accountType == "null") {
+            return true;
+        }
+        else { return false }
+    }
+
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={onClose} disableClose={forcedSignInCheck()}>
             <h1 className="h3 mb-2">Sign in</h1>
             <GoogleSignInButton
                 onSuccess={handleGoogleSignInSuccess}

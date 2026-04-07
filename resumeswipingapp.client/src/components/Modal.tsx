@@ -3,10 +3,11 @@ import React from 'react';
 interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
+    disableClose: boolean;
     children: React.ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, disableClose, children }) => {
     if (!isOpen) return null;
 
     return (
@@ -16,7 +17,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
                 <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                         <div className="modal-header">
-                            <button type="button" className="btn-close" aria-label="Close" onClick={onClose}></button>
+                            <button type="button" className="btn-close" aria-label="Close" onClick={onClose} disabled={disableClose}></button>
                         </div>
                         <div className="modal-body">
                             {children}
