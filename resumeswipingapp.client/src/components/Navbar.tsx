@@ -21,7 +21,9 @@ const Navbar = () => {
         };
         window.addEventListener('auth-changed', handleAuthChanged);
         return () => {
-            window.removeEventListener('auth-changed', handleAuthChanged);
+            // having it remove the event listener here stops the listener from ever working?
+            // don't understand the specifics of why that is
+            //window.removeEventListener('auth-changed', handleAuthChanged);
         };
         // only want event listener to fire once on mount, disable eslint warning if it stops deployment
     }, []);
