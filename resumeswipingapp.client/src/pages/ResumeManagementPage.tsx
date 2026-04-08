@@ -41,6 +41,15 @@ const ResumeManagementPage: React.FC = () => {
         //setResumes(dummyResumes);
         setLoading(false);
 
+        // reload resumes on auth change
+        const handleAuthChanged = () => {
+            fetchResumes();
+        };
+        window.addEventListener('auth-changed', handleAuthChanged);
+        return () => {
+            window.removeEventListener('auth-changed', handleAuthChanged);
+        };
+
     }, []);
 
 
