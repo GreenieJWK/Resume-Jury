@@ -17,7 +17,14 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, disableClose, children }
                 <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                         <div className="modal-header">
-                            <button type="button" className="btn-close" aria-label="Close" onClick={onClose} disabled={disableClose}></button>
+                            {!disableClose && (
+                                <button
+                                    type="button"
+                                    className="btn-close"
+                                    aria-label="Close"
+                                    onClick={onClose}
+                                ></button>
+                            )}
                         </div>
                         <div className="modal-body">
                             {children}

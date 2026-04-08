@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import type ResumeStats from "../types/resume-stats";
 import type { NocClassificationSearchResultDto } from "../types/noc-classification-search-result-dto";
 import { useFileManagement } from "../hooks/useFileManagement";
@@ -142,14 +142,62 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
         }
     };
 
+    const uploadedAtDisplay = useMemo(() => {
+        const parsed = new Date(uploadedAt);
+
+        if (Number.isNaN(parsed.getTime())) {
+            return uploadedAt; // fallback if API value is not parseable
+        }
+
+        return new Intl.DateTimeFormat(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short",
+        }).format(parsed);
+    }, [uploadedAt]);
+
     return (
         // If hasNewFeedback is true, add a blue border to indicate new feedback is available border border-info border-5
         <div className={"card h-100 " + (hasNewFeedback ? "border border-info border-5" : "")}>
             <div className="card-body">
-                <div><strong>File Name:</strong> {fileName}</div>
+                <div className="d-flex align-items-center gap-2">
+                    <strong className="flex-shrink-0">File Name:</strong>
+                    <div className="flex-grow-1 overflow-hidden" style={{ minWidth: 0 }}>
+                        <span className="d-block text-truncate" title={fileName}>
+                            {fileName}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <strong>Uploaded At:</strong>{" "}
+                    <time dateTime={uploadedAt}>{uploadedAtDisplay}</time>
+                </div>
+                <div><strong>Likes Percentage:</strong> {totalView > 0 ? ((totalLikes / totalView) * 100).toFixed(0) : "0"}%</div>
+                <div><strong>Total Likes:</strong> {totalLikes}</div>
+                <div><strong>Total Dislikes:</strong> {totalDislikes}</div>
+                <div><strong>Total Views:</strong> {totalView}</div>
+                <div><strong>Average Viewing Seconds:</strong> {averageViewingSeconds}</div>
+                <div><strong>Average Percentage Read:</strong> {averageViewingDistance}%</div>
 
                 <div className="d-flex align-items-center gap-2 my-2">
-                    <strong className="flex-shrink-0">Friendly Name:</strong>
+                    <strong className="flex-shrink-0">Occupation:</strong>
+
+                    <div className="flex-grow-1 overflow-hidden" style={{ minWidth: 0 }}>
+                        <span className="d-block text-truncate" title={currentNocTitle || "None"}>
+                            {currentNocTitle || "None"}
+                        </span>
+                    </div>
+
+                    <button
+                        className="btn btn-sm btn-outline-primary flex-shrink-0"
+                        onClick={handleOpenNocModal}
+                    >
+                        Edit
+                    </button>
+                </div>
+
+                <div className="d-flex align-items-center gap-2 my-2">
+                    <strong className="flex-shrink-0">Note:</strong>
+
                     {isEditing ? (
                         <>
                             <input
@@ -159,7 +207,6 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                                 onChange={(e) => setEditedName(e.target.value.slice(0, FRIENDLY_NAME_INPUT_MAX))}
                                 disabled={isSavingFriendlyName}
                                 maxLength={FRIENDLY_NAME_INPUT_MAX}
-                                style={{ maxWidth: "300px" }}
                             />
                             <button
                                 className="btn btn-sm btn-success"
@@ -178,13 +225,15 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         </>
                     ) : (
                         <>
-                            <span
-                                className="text-truncate d-inline-block flex-grow-1"
-                                style={{ minWidth: 0 }}
-                                title={currentFriendlyName}
-                            >
-                                {currentFriendlyName || "(Not set)"}
-                            </span>
+                            <div className="flex-grow-1 overflow-hidden" style={{ minWidth: 0 }}>
+                                <span
+                                    className="d-block text-truncate"
+                                    title={currentFriendlyName}
+                                >
+                                    {currentFriendlyName || "(Not set)"}
+                                </span>
+                            </div>
+
                             <button
                                 className="btn btn-sm btn-outline-primary flex-shrink-0"
                                 onClick={handleEditClick}
@@ -195,31 +244,11 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                     )}
                 </div>
 
-                <div className="d-flex align-items-center gap-2 my-2">
-                    <strong>NOC:</strong>
-                    <span>
-                        {currentNocCode ? `${currentNocCode}${currentNocTitle ? ` - ${currentNocTitle}` : ""}` : "None"}
-                    </span>
-                    <button
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={handleOpenNocModal}
-                    >
-                        Edit NOC
-                    </button>
-                </div>
-
                 {error && (
                     <div className="alert alert-danger alert-sm" role="alert">
                         {error}
                     </div>
                 )}
-
-                <div><strong>Uploaded At:</strong> {uploadedAt}</div>
-                <div><strong>Total Views:</strong> {totalView}</div>
-                <div><strong>Total Likes:</strong> {totalLikes}</div>
-                <div><strong>Total Dislikes:</strong> {totalDislikes}</div>
-                <div><strong>Average Viewing Seconds:</strong> {averageViewingSeconds}</div>
-                <div><strong>Average Viewing Distance:</strong> {averageViewingDistance}</div>
 
                 {showDeleteConfirm ? (
                     <div className="alert alert-warning my-2" role="alert">
@@ -249,20 +278,20 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                             type="button"
                             onClick={() => void handleViewResume()}
                         >
-                            View Resume PDF
+                            View PDF
                         </button>
                         <button
                             className="btn btn-danger my-2"
                             type="button"
                             onClick={handleDeleteClick}
                         >
-                            Delete Resume
+                            Delete
                         </button>
                     </div>
                 )}
 
                 <Modal isOpen={isNocModalOpen} onClose={handleCloseNocModal} disableClose={false}>
-                    <h2 className="h5 mb-3">Edit NOC classification</h2>
+                    <h2 className="h5 mb-3">Edit Occupation</h2>
 
                     <NocClassificationPicker
                         onSelectedNocChange={handlePickerNocChange}
@@ -273,18 +302,18 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         }
                     />
 
-                    <div className="small text-muted mt-3 mb-2">
-                        Pending selection: {pendingNocCode ? `${pendingNocCode}${pendingNocTitle ? ` - ${pendingNocTitle}` : ""}` : "None"}
-                    </div>
+                    {/*<div className="small text-muted mt-3 mb-2">*/}
+                    {/*    Pending selection: {pendingNocCode ? `${pendingNocCode}${pendingNocTitle ? ` - ${pendingNocTitle}` : ""}` : "None"}*/}
+                    {/*</div>*/}
 
-                    <div className="d-flex gap-2">
+                    <div className="d-flex gap-2 mt-3">
                         <button
                             type="button"
                             className="btn btn-success btn-sm"
                             onClick={() => void handleSaveNoc()}
                             disabled={isSavingNoc}
                         >
-                            {isSavingNoc ? "Saving..." : "Save NOC"}
+                            {isSavingNoc ? "Saving..." : "Save Occupation"}
                         </button>
                         <button
                             type="button"

@@ -26,7 +26,27 @@ const NocClassificationPicker = ({
 
     useEffect(() => {
         setSelected(initialSelectedNoc);
-    }, [initialSelectedNoc]);
+
+        // Keep visual highlight in sync with parent state.
+        if (!initialSelectedNoc) {
+            setSelectedIndex(-1);
+            return;
+        }
+
+        const index = results.findIndex((r) => r.code === initialSelectedNoc.code);
+        setSelectedIndex(index);
+    }, [initialSelectedNoc, results]);
+
+    useEffect(() => {
+        if (selectedIndex < 0 || selectedIndex >= results.length) {
+            return;
+        }
+
+        const picked = results[selectedIndex];
+        setSelected(picked);
+        onSelectedNocCodeChange?.(picked.code);
+        onSelectedNocChange?.(picked);
+    }, [selectedIndex, results, onSelectedNocCodeChange, onSelectedNocChange]);
 
     const handleSearch = async () => {
         const trimmed = keywords.trim();
@@ -51,15 +71,6 @@ const NocClassificationPicker = ({
         void handleSearch();
     };
 
-    const handleSelect = () => {
-        if (selectedIndex < 0 || selectedIndex >= results.length) return;
-
-        const picked = results[selectedIndex];
-        setSelected(picked);
-        onSelectedNocCodeChange?.(picked.code);
-        onSelectedNocChange?.(picked);
-    };
-
     const handleClear = () => {
         setSelected(null);
         setSelectedIndex(-1);
@@ -67,9 +78,13 @@ const NocClassificationPicker = ({
         onSelectedNocChange?.(null);
     };
 
+    const highlighted = selectedIndex >= 0 && selectedIndex < results.length
+        ? results[selectedIndex]
+        : null;
+
     return (
-        <div className="card p-3">
-            <form className="mb-2" onSubmit={handleSearchSubmit}>
+        <div className="card p-3 w-100">
+            <form className="mb-2 w-100" onSubmit={handleSearchSubmit}>
                 <div className="mb-2">
                     <label className="form-label mb-1">Search and select occupation classification:</label>
                     <input
@@ -92,31 +107,29 @@ const NocClassificationPicker = ({
                 </div>
             </form>
 
-            <div className="mb-2">
+            <div className="mb-2 w-100">
                 <label className="form-label mb-1">Results</label>
                 <select
-                    className="form-select"
+                    className="form-select w-100"
                     size={8}
                     value={selectedIndex >= 0 ? String(selectedIndex) : ''}
                     onChange={(e) => setSelectedIndex(Number(e.target.value))}
                 >
                     {results.map((item, index) => (
-                        <option key={item.code} value={index}>
-                            {item.code} - {item.title}
+                        <option key={item.code} value={index} title={`${item.code} - ${item.title}`}>
+                            {item.title}
                         </option>
                     ))}
                 </select>
+
+                <div className="alert alert-light border mt-2 mb-0 py-2 small text-wrap text-break">
+                    {highlighted
+                        ? `${highlighted.title}`
+                        : 'Select a result to view the full title.'}
+                </div>
             </div>
 
             <div className="mb-2">
-                <button
-                    type="button"
-                    className="btn btn-success btn-sm me-2"
-                    onClick={handleSelect}
-                    disabled={selectedIndex < 0}
-                >
-                    Select
-                </button>
                 <button
                     type="button"
                     className="btn btn-outline-secondary btn-sm"
@@ -128,7 +141,7 @@ const NocClassificationPicker = ({
 
             <div>
                 <span className="fw-semibold">Selected: </span>
-                <span>{selected ? `${selected.code} - ${selected.title}` : 'None'}</span>
+                <span>{selected ? `${selected.title}` : 'None'}</span>
             </div>
         </div>
     );
