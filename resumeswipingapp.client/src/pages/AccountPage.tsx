@@ -155,8 +155,8 @@ const AccountView = () => {
     };
 
     return (
-        <div>
-            <h1>Account</h1>
+        <div className="p-3">
+            {/*<h1>Account</h1>*/}
 
             {isLoading && <p>Loading account...</p>}
 
@@ -207,11 +207,11 @@ const AccountView = () => {
             {error && <p className="text-danger mt-2">{error}</p>}
             {resetMessage && <p className="text-success mt-2">{resetMessage}</p>}
 
-            <hr />
-            <NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />
-            <p className="mt-2 mb-0">
-                <strong>Active NOC code:</strong> {selectedNocCode ?? 'None'}
-            </p>
+            {/*<hr />*/}
+            {/*<NocClassificationPicker onSelectedNocCodeChange={setSelectedNocCode} />*/}
+            {/*<p className="mt-2 mb-0">*/}
+            {/*    <strong>Active NOC code:</strong> {selectedNocCode ?? 'None'}*/}
+            {/*</p>*/}
         </div>
     );
 };

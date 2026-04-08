@@ -31,7 +31,6 @@ const ResumeManagementPage: React.FC = () => {
                 console.error("Error fetching resume stats:", error);
                 setResumes([]);
             } finally {
-
                 setLoading(false);
             }
         };
@@ -54,7 +53,7 @@ const ResumeManagementPage: React.FC = () => {
     }
 
     return (
-        <div className="container-fluid mt-2">
+        <div className="container-fluid flex-grow-1 p-3" style={{ minHeight: 0 }}>
             <div className="row g-2 row-cols-1 row-cols-md-2 row-cols-lg-3">
                 {resumes.map((resume) => (
                     <div className="col" key={resume.id}>
@@ -62,7 +61,8 @@ const ResumeManagementPage: React.FC = () => {
                     </div>
                 ))}
             </div>
-            <div className="row">
+
+            <div className="row mt-2">
                 <div className="col-12">
                     <FileManagement />
                 </div>

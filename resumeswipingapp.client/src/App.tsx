@@ -15,9 +15,13 @@ function App() {
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
             <SelectedNocCodeProvider>
                 <AccountTypeProvider>
-                    <Navbar />
-                    <div className="container mt-4">
-                        <Outlet />
+                    <div className="d-flex flex-column" style={{ minHeight: '100dvh' }}>
+                        <Navbar />
+                        <main className="flex-grow-1 d-flex flex-column" style={{ minHeight: 0 }}>
+                            <div className="container-fluid px-0 flex-grow-1 d-flex flex-column" style={{ minHeight: 0 }}>
+                                <Outlet />
+                            </div>
+                        </main>
                     </div>
                 </AccountTypeProvider>
             </SelectedNocCodeProvider>
