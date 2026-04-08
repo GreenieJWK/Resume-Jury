@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import LoginModal from './LoginModal';
 import NotificationBadge from './NotificationBadge';
 import { useBanner } from '../hooks/useBanner';
@@ -12,7 +12,8 @@ const Navbar = () => {
     const [showLogin, setShowLogin] = useState(accountType == "null" ? true : false);
     const [collapsed, setCollapsed] = useState(true);
 
-    const newFeedbackCount = useBanner()
+    const navigate = useNavigate();
+    const newFeedbackCount = useBanner();
     const [showUpload, setShowUpload] = useState(false);
     const handleModalClose = () => {
         setShowUpload(false);
@@ -28,6 +29,7 @@ const Navbar = () => {
             if (accountType == "null") {
                 setShowLogin(true);
             }
+            navigate('/'); // navigate to JudgeView
         };
 
         window.addEventListener('auth-changed', handleAuthChanged);
@@ -37,7 +39,7 @@ const Navbar = () => {
             //window.removeEventListener('auth-changed', handleAuthChanged);
         };
         // only want event listener to fire once on mount, disable eslint warning if it stops deployment
-    }, [accountType]);
+    }, [accountType, navigate]);
 
     const handleAuthAction = async (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
