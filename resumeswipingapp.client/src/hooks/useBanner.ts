@@ -1,19 +1,36 @@
-import {useCallback, useState, useEffect } from 'react'
-import FeedbackService from '../services/FeedbackService'
+import { useCallback, useState, useEffect } from 'react';
+import FeedbackService from '../services/FeedbackService';
 import { useLocation } from 'react-router-dom';
 
-export function useBanner() {
-    const [newFeedbackCount, setNewFeedbackCount] = useState<number | null>(null)
+export function useBanner(accountType: string) {
+    const [newFeedbackCount, setNewFeedbackCount] = useState<number>(0);
+
+    // Reset when auth state changes (user signs out).
+    // This keeps counts from leaking between sessions.
+    useEffect(() => {
+        const handleAuthChanged = () => {
+            setNewFeedbackCount(0);
+        };
+
+        window.addEventListener('auth-changed', handleAuthChanged);
+        return () => {
+            window.removeEventListener('auth-changed', handleAuthChanged);
+        };
+    }, []);
 
     const getFeedbackCount = useCallback(async () => {
+        if (accountType !== "User") {
+            return;
+        }
+
         try {
             const feedbackCount = await FeedbackService.NewFeedbackCount();
             setNewFeedbackCount(feedbackCount);
         }
         catch (error) {
-            console.error("getFeedbackCount :" + error)
+            console.error("getFeedbackCount :" + error);
         }
-    }, [])
+    }, [accountType]);
 
     const location = useLocation();
 
@@ -24,16 +41,19 @@ export function useBanner() {
             if (location.pathname === '/resumes') {
                 setNewFeedbackCount(0);
             }
-        }
-    }, [location, getFeedbackCount]);
+        };
+    }, [location]);
 
-    
     // Refresh when:
     // The component mounts
     // The window regains focus
     // The page becomes visible again (e.g. after switching tabs)
     // Every 30 seconds while the component is mounted
     useEffect(() => {
+        if (accountType !== "User") {
+            return;
+        }
+
         const refreshOnVisibility = () => {
             if (document.visibilityState === 'visible') {
                 void getFeedbackCount();
@@ -57,7 +77,8 @@ export function useBanner() {
             document.removeEventListener('visibilitychange', refreshOnVisibility);
             window.clearInterval(intervalId);
         };
-    }, [getFeedbackCount])
+    }, [accountType, getFeedbackCount]);
 
-    return newFeedbackCount
+    // Return 0 when not a User
+    return accountType === 'User' ? newFeedbackCount : 0;
 }

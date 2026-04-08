@@ -12,7 +12,7 @@ const Navbar = () => {
     const [showLogin, setShowLogin] = useState(accountType == "null" ? true : false);
     const [collapsed, setCollapsed] = useState(true);
 
-    const newFeedbackCount = useBanner()
+    const newFeedbackCount = useBanner(accountType);
     const [showUpload, setShowUpload] = useState(false);
     const handleModalClose = () => {
         setShowUpload(false);
