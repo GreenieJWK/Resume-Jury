@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import LoginModal from './LoginModal';
 import NotificationBadge from './NotificationBadge';
 import { useBanner } from '../hooks/useBanner';
+import UploadModal from '../UploadModal';
 import { useAccountType } from '../contexts/AccountTypeContext';
 import authService from '../services/AuthService';
 
@@ -11,7 +12,15 @@ const Navbar = () => {
     const [showLogin, setShowLogin] = useState(accountType == "null" ? true : false);
     const [collapsed, setCollapsed] = useState(true);
 
-    const newFeedbackCount = useBanner();
+    const newFeedbackCount = useBanner()
+    const [showUpload, setShowUpload] = useState(false);
+    const handleModalClose = () => {
+        setShowUpload(false);
+    };
+    const handleOpenUpload = () => {
+        setShowUpload(true);
+    };
+
 
     useEffect(() => {
         // re-display login modal if auth changed to no user logged in
@@ -46,11 +55,15 @@ const Navbar = () => {
         setShowLogin(true);
     };
 
-    const authLabel = accountType === "User" ? "Sign out" : "Sign in";
+    const isSignedIn = accountType === "User";
+    const authLabel = isSignedIn ? "Sign Out" : "Sign In";
+
+    const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+        `nav-link px-3 rounded-pill ${isActive ? "active bg-primary text-white fw-semibold shadow-sm" : ""}`;
 
     return (
         <>
-            <nav className="navbar navbar-expand-lg navbar-light px-3">
+            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
                 <div className="container-fluid">
                     <span className="navbar-brand">
                         Resume Swiping App
@@ -67,25 +80,44 @@ const Navbar = () => {
                             <span className="navbar-toggler-icon"></span>
                         </NotificationBadge>
                     </button>
-                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
-                        <ul className="navbar-nav ms-auto d-flex flex-lg-row flex-column gap-3">
+                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show pt-3'}`} id="navbarNav">
+                        <ul className="navbar-nav nav nav-pills ms-auto d-flex flex-lg-row flex-column gap-3">
                             <li className="nav-item">
-                                <Link className="nav-link" to="/">Home</Link>
+                                <NavLink className={navLinkClass} to="/" end>
+                                    Judge Resumes
+                                </NavLink>
                             </li>
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/account">Account</Link>
-                            </li>
-                            <li className="nav-item">
-                                <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
-                                    <Link className="nav-link" to="/resumes">Resumes</Link>
-                                </NotificationBadge>
-                            </li>
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/Upload">Upload</Link>
-                            </li>
+                            {isSignedIn && (
+                                <>
+                                    <li className="nav-item">
+                                        <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
+                                            <NavLink className={navLinkClass} to="/resumes" end>
+                                                My Resumes
+                                            </NavLink>
+                                        </NotificationBadge>
+                                    </li>
+                                    <li className="nav-item">
+                                        <NavLink className={navLinkClass} to="/account" end>
+                                            My Account
+                                        </NavLink>
+                                    </li>
+                                    <li className="nav-item">
+                                        <a
+                                            className="nav-link px-3 rounded-pill"
+                                            href="#"
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                handleOpenUpload();
+                                            }}
+                                        >
+                                            Upload Resume
+                                        </a>
+                                    </li>
+                                </>
+                            )}
                             <li className="nav-item">
                                 <a
-                                    className="nav-link"
+                                    className="nav-link px-3 rounded-pill"
                                     href="#"
                                     onClick={handleAuthAction}
                                 >
@@ -96,6 +128,7 @@ const Navbar = () => {
                     </div>
                 </div>
             </nav>
+            <UploadModal isOpen={showUpload} onClose={handleModalClose} />
             <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
         </>
     );

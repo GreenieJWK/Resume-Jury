@@ -22,7 +22,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         console.error('Google Sign In failed');
     };
 
-    const handleGuestSignInSuccess = (/*_idToken: string*/) => {
+    const handleGuestSignInSuccess = () => {
         setAccountType("Guest");
         window.dispatchEvent(new Event('auth-changed'));
         onClose();
@@ -33,26 +33,35 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     };
 
     // don't allow the sign-in modal to be closed via the X button if no account is in use
-    const forcedSignInCheck = () => {
-        if (accountType == "null") {
-            return true;
-        }
-        else { return false }
-    }
+    const isSignInRequired = accountType === "null";
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} disableClose={forcedSignInCheck()}>
-            <h1 className="h3 mb-2">Sign in</h1>
-            <GoogleSignInButton
-                onSuccess={handleGoogleSignInSuccess}
-                onError={handleGoogleSignInError}
-            />
+        <Modal isOpen={isOpen} onClose={onClose} disableClose={isSignInRequired}>
+            <div className="text-center mb-4">
+                <h1 className="h4 mb-2">Welcome</h1>
+                <p className="text-muted mb-0">Sign in to continue using Resume Swiping App.</p>
+            </div>
+
+            <div className="d-flex justify-content-center mb-3">
+                <GoogleSignInButton
+                    onSuccess={handleGoogleSignInSuccess}
+                    onError={handleGoogleSignInError}
+                />
+            </div>
+
+            <div className="d-flex align-items-center my-3">
+                <hr className="flex-grow-1 m-0" />
+                <span className="px-2 text-muted small">or</span>
+                <hr className="flex-grow-1 m-0" />
+            </div>
+
             <GuestSignInButton
                 onSuccess={handleGuestSignInSuccess}
                 onError={handleGuestSignInError}
-            ></GuestSignInButton>
-            <p className="text-muted small mt-4 mb-0">
-                Terms of Service and Privacy Policy are for nerds lol
+            />
+
+            <p className="text-muted small text-center mt-4 mb-0">
+                By continuing, you agree to the Terms of Service and Privacy Policy.
             </p>
         </Modal>
     );

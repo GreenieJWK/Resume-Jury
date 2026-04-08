@@ -6,6 +6,8 @@ import ResumeManagementService from "../services/ResumeManagementService";
 import Modal from "./Modal";
 import NocClassificationPicker from "./NocClassificationPicker";
 
+const FRIENDLY_NAME_INPUT_MAX = 100;
+
 interface ResumeDetailProps extends ResumeStats {
     onDelete?: (id: string) => void;
 }
@@ -28,8 +30,8 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     const { openResumeInNewTab } = useFileManagement();
 
     const [isEditing, setIsEditing] = useState(false);
-    const [editedName, setEditedName] = useState(friendlyName);
-    const [currentFriendlyName, setCurrentFriendlyName] = useState(friendlyName);
+    const [editedName, setEditedName] = useState(friendlyName.slice(0, FRIENDLY_NAME_INPUT_MAX));
+    const [currentFriendlyName, setCurrentFriendlyName] = useState(friendlyName.slice(0, FRIENDLY_NAME_INPUT_MAX));
     const [isSavingFriendlyName, setIsSavingFriendlyName] = useState(false);
 
     const [isNocModalOpen, setIsNocModalOpen] = useState(false);
@@ -55,7 +57,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
 
     const handleEditClick = () => {
         setIsEditing(true);
-        setEditedName(currentFriendlyName);
+        setEditedName(currentFriendlyName.slice(0, FRIENDLY_NAME_INPUT_MAX));
         setError(null);
     };
 
@@ -70,8 +72,9 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
         setError(null);
 
         try {
-            await ResumeManagementService.updateResumeFriendlyName(id, editedName);
-            setCurrentFriendlyName(editedName);
+            const normalizedName = editedName.slice(0, FRIENDLY_NAME_INPUT_MAX);
+            await ResumeManagementService.updateResumeFriendlyName(id, normalizedName);
+            setCurrentFriendlyName(normalizedName);
             setIsEditing(false);
         } catch (err) {
             setError(err instanceof Error ? err.message : "An error occurred");
@@ -146,15 +149,16 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                 <div><strong>File Name:</strong> {fileName}</div>
 
                 <div className="d-flex align-items-center gap-2 my-2">
-                    <strong>Friendly Name:</strong>
+                    <strong className="flex-shrink-0">Friendly Name:</strong>
                     {isEditing ? (
                         <>
                             <input
                                 type="text"
                                 className="form-control form-control-sm"
                                 value={editedName}
-                                onChange={(e) => setEditedName(e.target.value)}
+                                onChange={(e) => setEditedName(e.target.value.slice(0, FRIENDLY_NAME_INPUT_MAX))}
                                 disabled={isSavingFriendlyName}
+                                maxLength={FRIENDLY_NAME_INPUT_MAX}
                                 style={{ maxWidth: "300px" }}
                             />
                             <button
@@ -174,9 +178,15 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         </>
                     ) : (
                         <>
-                            <span>{currentFriendlyName || "(Not set)"}</span>
+                            <span
+                                className="text-truncate d-inline-block flex-grow-1"
+                                style={{ minWidth: 0 }}
+                                title={currentFriendlyName}
+                            >
+                                {currentFriendlyName || "(Not set)"}
+                            </span>
                             <button
-                                className="btn btn-sm btn-outline-primary"
+                                className="btn btn-sm btn-outline-primary flex-shrink-0"
                                 onClick={handleEditClick}
                             >
                                 Edit
