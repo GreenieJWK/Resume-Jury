@@ -71,6 +71,17 @@ const ResumeJudgeView = () => {
         }
     }, [resumeId]);
 
+    // Keep content centered initially while still allowing full left/right scroll on narrow screens.
+    useEffect(() => {
+        const pdfViewer = document.getElementById('pdfViewer');
+        if (!pdfViewer || !resumeUrl) return;
+
+        requestAnimationFrame(() => {
+            const maxHorizontalScroll = pdfViewer.scrollWidth - pdfViewer.clientWidth;
+            pdfViewer.scrollLeft = maxHorizontalScroll > 0 ? maxHorizontalScroll / 2 : 0;
+        });
+    }, [resumeUrl, zoom, numPages]);
+
     const handleJudge = async (opinion: boolean) => {
         if (!resumeId) return;
         const pdfViewer = document.getElementById('pdfViewer');
@@ -149,22 +160,27 @@ const ResumeJudgeView = () => {
                             onScroll={scrollUpdate}
                             style={{ minHeight: 0 }}
                         >
-                            <Document file={resumeUrl} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
-                                {/* this loads all the pages of the pdf
-                                not good for performance but necessary for accurate viewing distance*/}
-                                {Array.from(new Array(numPages), (_el, index) => (
-                                    <div key={`page_wrap_${index + 1}`} className="d-flex justify-content-center mb-3">
-                                        <div className="bg-white border shadow-sm p-2">
-                                            <Page
-                                                pageNumber={index + 1}
-                                                scale={zoom}
-                                                renderTextLayer={false}
-                                                renderAnnotationLayer={false}
-                                            />
+                            <div
+                                className="d-flex flex-column align-items-start"
+                                style={{ width: 'max-content', marginInline: 'auto' }}
+                            >
+                                <Document file={resumeUrl} onLoadSuccess={({ numPages }) => { setNumPages(numPages); }}>
+                                    {/* this loads all the pages of the pdf
+                                    not good for performance but necessary for accurate viewing distance*/}
+                                    {Array.from(new Array(numPages), (_el, index) => (
+                                        <div key={`page_wrap_${index + 1}`} className="mb-3">
+                                            <div className="bg-white border shadow-sm p-2">
+                                                <Page
+                                                    pageNumber={index + 1}
+                                                    scale={zoom}
+                                                    renderTextLayer={false}
+                                                    renderAnnotationLayer={false}
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
-                            </Document>
+                                    ))}
+                                </Document>
+                            </div>
                         </div>
 
                         {resumeId && (
@@ -211,7 +227,7 @@ const ResumeJudgeView = () => {
                     </div>
                 ) : (
                     <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
-                        <p className="mb-0">No resume loaded.</p>
+                        <p className="mb-0">Please sign in or continue as guest to review resumes.</p>
                     </div>
                 )}
             </div>

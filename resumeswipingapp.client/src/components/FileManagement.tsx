@@ -19,7 +19,7 @@ function FileManagement() {
 
     const [selectedMultiFiles, setSelectedMultiFiles] = useState<File[]>([]);
     const [uploadStatus, setUploadStatus] = useState<string | null>(null);
-    
+
     // Handle changes in the multi-file input
     const onMultiFileChange = (files: FileList | null) => {
         if (!files) {
@@ -76,7 +76,7 @@ function FileManagement() {
     };
 
     return (
-        <div className="mb-3">
+        <div className="mb-3 text-center">
             {/* Single file input */}
             <input
                 ref={singleFileInputRef}
@@ -97,7 +97,7 @@ function FileManagement() {
             />
 
             {/* Single file upload row */}
-            <div className="mb-2">
+            <div className="mb-2 d-flex flex-column align-items-center">
                 <div className="btn-group" role="group" aria-label="Single file upload">
                     <button
                         type="button"
@@ -116,11 +116,11 @@ function FileManagement() {
                         Upload
                     </button>
                 </div>
-                {selectedFile && <span className="ms-2">{selectedFile.name}</span>}
+                {selectedFile && <span className="mt-1">{selectedFile.name}</span>}
             </div>
 
             {/* Multiple file upload row */}
-            <div className="mb-2">
+            <div className="mb-2 d-flex flex-column align-items-center">
                 <div className="btn-group" role="group" aria-label="Multiple file upload">
                     <button
                         type="button"
@@ -140,7 +140,7 @@ function FileManagement() {
                     </button>
                 </div>
                 {selectedMultiFiles.length > 0 && (
-                    <span className="ms-2">
+                    <span className="mt-1">
                         <strong>{selectedMultiFiles.length}</strong> PDF(s) selected for batch upload.
                     </span>
                 )}

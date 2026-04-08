@@ -14,13 +14,14 @@ const Navbar = () => {
 
     const newFeedbackCount = useBanner(accountType);
     const [showUpload, setShowUpload] = useState(false);
+
     const handleModalClose = () => {
         setShowUpload(false);
     };
+
     const handleOpenUpload = () => {
         setShowUpload(true);
     };
-
 
     useEffect(() => {
         // re-display login modal if auth changed to no user logged in
@@ -59,15 +60,16 @@ const Navbar = () => {
     const authLabel = isSignedIn ? "Sign Out" : "Sign In";
 
     const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-        `nav-link px-3 rounded-pill ${isActive ? "active bg-primary text-white fw-semibold shadow-sm" : ""}`;
+        `nav-link px-3 rounded-pill d-flex align-items-center ${isActive ? "active bg-primary text-white fw-semibold shadow-sm" : ""}`;
 
     return (
         <>
             <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
                 <div className="container-fluid">
-                    <span className="navbar-brand">
+                    <span className="navbar-brand mb-0">
                         Resume Swiping App
                     </span>
+
                     <button
                         className="navbar-toggler"
                         type="button"
@@ -80,30 +82,32 @@ const Navbar = () => {
                             <span className="navbar-toggler-icon"></span>
                         </NotificationBadge>
                     </button>
-                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show pt-3'}`} id="navbarNav">
-                        <ul className="navbar-nav nav nav-pills ms-auto d-flex flex-lg-row flex-column gap-3">
-                            <li className="nav-item">
+
+                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
+                        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2">
+                            <li className="nav-item d-flex align-items-center">
                                 <NavLink className={navLinkClass} to="/" end>
                                     Judge Resumes
                                 </NavLink>
                             </li>
+
                             {isSignedIn && (
                                 <>
-                                    <li className="nav-item">
+                                    <li className="nav-item d-flex align-items-center">
                                         <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
                                             <NavLink className={navLinkClass} to="/resumes" end>
                                                 My Resumes
                                             </NavLink>
                                         </NotificationBadge>
                                     </li>
-                                    <li className="nav-item">
+                                    <li className="nav-item d-flex align-items-center">
                                         <NavLink className={navLinkClass} to="/account" end>
                                             My Account
                                         </NavLink>
                                     </li>
-                                    <li className="nav-item">
+                                    <li className="nav-item d-flex align-items-center">
                                         <a
-                                            className="nav-link px-3 rounded-pill"
+                                            className="nav-link px-3 rounded-pill d-flex align-items-center"
                                             href="#"
                                             onClick={e => {
                                                 e.preventDefault();
@@ -115,9 +119,10 @@ const Navbar = () => {
                                     </li>
                                 </>
                             )}
-                            <li className="nav-item">
+
+                            <li className="nav-item d-flex align-items-center">
                                 <a
-                                    className="nav-link px-3 rounded-pill"
+                                    className="nav-link px-3 rounded-pill d-flex align-items-center"
                                     href="#"
                                     onClick={handleAuthAction}
                                 >
@@ -128,6 +133,7 @@ const Navbar = () => {
                     </div>
                 </div>
             </nav>
+
             <UploadModal isOpen={showUpload} onClose={handleModalClose} />
             <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
         </>

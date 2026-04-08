@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import authService from '../services/AuthService';
 import FeedbackService from '../services/FeedbackService';
 import { apiFetch } from '../utils/api';
-import NocClassificationPicker from '../components/NocClassificationPicker';
+//import NocClassificationPicker from '../components/NocClassificationPicker';
 import { useSelectedNocCode } from '../contexts/SelectedNocCodeContext';
 import { useAccountType } from '../contexts/AccountTypeContext';
 
@@ -19,7 +19,7 @@ const AccountView = () => {
     const [isResettingFeedback, setIsResettingFeedback] = useState(false);
     const [resetMessage, setResetMessage] = useState('');
     const [error, setError] = useState('');
-    const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
+    //const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
     const { /*accountType,*/ setAccountType } = useAccountType();
 
     useEffect(() => {
