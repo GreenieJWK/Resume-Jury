@@ -85,27 +85,16 @@ export function useFileManagement() {
     const openResumeInNewTab = async (id: string): Promise<void> => {
         setLastError(null);
 
-        // Open immediately from user gesture context.
-        const openedWindow = window.open('', '_blank', 'noopener,noreferrer');
+        const downloadUrl = new URL(
+            `/api/resumes/download/${encodeURIComponent(id)}`,
+            window.location.origin
+        ).toString();
+
+        const openedWindow = window.open(downloadUrl, '_blank');
         if (!openedWindow) {
             const message = 'Popup blocked. Allow popups for this site and try again.';
             setLastError(message);
             throw new Error(message);
-        }
-
-        try {
-            const blob = await getResumeBlob(id);
-            const objectUrl = URL.createObjectURL(blob);
-
-            openedWindow.location.href = objectUrl;
-
-            // Cleanup after tab has had time to load.
-            setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-        } catch (error) {
-            openedWindow.close();
-            const message = error instanceof Error ? error.message : 'Failed to open resume.';
-            setLastError(message);
-            throw error;
         }
     };
 

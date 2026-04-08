@@ -99,7 +99,15 @@ namespace ResumeSwipingApp.Server.Controllers
                 return NotFound();
             }
 
-            return File(resume.Data, resume.ContentType, resume.FileName);
+            var contentType = string.IsNullOrWhiteSpace(resume.ContentType)
+                ? "application/pdf"
+                : resume.ContentType;
+
+            // Force browser preview behavior when supported (PDF viewers).
+            var safeFileName = Uri.EscapeDataString(resume.FileName);
+            Response.Headers.ContentDisposition = $"inline; filename*=UTF-8''{safeFileName}";
+
+            return File(resume.Data, contentType);
         }
 
         // Random

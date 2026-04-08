@@ -43,8 +43,14 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const handleViewResume = () => {
-        void openResumeInNewTab(id);
+    const handleViewResume = async () => {
+        setError(null);
+
+        try {
+            await openResumeInNewTab(id);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to open resume.");
+        }
     };
 
     const handleEditClick = () => {
@@ -231,7 +237,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                         <button
                             className="btn btn-primary my-2"
                             type="button"
-                            onClick={handleViewResume}
+                            onClick={() => void handleViewResume()}
                         >
                             View Resume PDF
                         </button>
