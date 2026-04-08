@@ -12,7 +12,7 @@ interface LoginModalProps {
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     const { accountType, setAccountType } = useAccountType();
 
-    const handleGoogleSignInSuccess = (_idToken: string) => {
+    const handleGoogleSignInSuccess = () => {
         setAccountType("User");
         window.dispatchEvent(new Event('auth-changed'));
         onClose();
@@ -22,7 +22,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         console.error('Google Sign In failed');
     };
 
-    const handleGuestSignInSuccess = (/*_idToken: string*/) => {
+    const handleGuestSignInSuccess = () => {
         setAccountType("Guest");
         window.dispatchEvent(new Event('auth-changed'));
         onClose();
@@ -32,27 +32,45 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         console.error('Guest Sign In failed');
     };
 
-    // don't allow the sign-in modal to be closed via the X button if no account is in use
-    const forcedSignInCheck = () => {
-        if (accountType == "null") {
-            return true;
-        }
-        else { return false }
-    }
+    const hideCloseButton = accountType !== "User" && accountType !== "Guest";
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} disableClose={forcedSignInCheck()}>
-            <h1 className="h3 mb-2">Sign in</h1>
-            <GoogleSignInButton
-                onSuccess={handleGoogleSignInSuccess}
-                onError={handleGoogleSignInError}
-            />
+        <Modal isOpen={isOpen} onClose={onClose} disableClose={hideCloseButton}>
+            <div className="mb-3">
+                <h1 className="h4 text-center">Welcome to Resume Swiping App</h1>
+                <div className="text-center small my-4">
+                    <p className="text-muted">
+                        Help people improve their resumes by rating them as good or bad.
+                    </p>
+                    <p className="text-muted">
+                        Sign in to have your own resumes rated.
+                    </p>
+                    <p className="text-muted">
+                        Continue as guest if you only want to review and judge resumes.
+                    </p>
+                </div>
+            </div>
+
+            <div className="d-flex justify-content-center mb-2">
+                <GoogleSignInButton
+                    onSuccess={handleGoogleSignInSuccess}
+                    onError={handleGoogleSignInError}
+                />
+            </div>
+
+            <div className="d-flex align-items-center my-2">
+                <hr className="flex-grow-1 m-0" />
+                <span className="px-2 text-muted small">or</span>
+                <hr className="flex-grow-1 m-0" />
+            </div>
+
             <GuestSignInButton
                 onSuccess={handleGuestSignInSuccess}
                 onError={handleGuestSignInError}
-            ></GuestSignInButton>
-            <p className="text-muted small mt-4 mb-0">
-                Terms of Service and Privacy Policy are for nerds lol
+            />
+
+            <p className="text-muted small text-center mt-3 mb-0">
+                By continuing, you agree to the Terms of Service and Privacy Policy.
             </p>
         </Modal>
     );

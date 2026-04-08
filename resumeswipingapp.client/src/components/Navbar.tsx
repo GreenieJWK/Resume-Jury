@@ -1,16 +1,26 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import LoginModal from './LoginModal';
 import NotificationBadge from './NotificationBadge';
-import { useBanner } from '../hooks/useBanner'
+import { useBanner } from '../hooks/useBanner';
+import UploadModal from '../UploadModal';
 import { useAccountType } from '../contexts/AccountTypeContext';
+import authService from '../services/AuthService';
 
 const Navbar = () => {
-    const { accountType } = useAccountType();
+    const { accountType, setAccountType } = useAccountType();
     const [showLogin, setShowLogin] = useState(accountType == "null" ? true : false);
     const [collapsed, setCollapsed] = useState(true);
 
     const newFeedbackCount = useBanner()
+    const [showUpload, setShowUpload] = useState(false);
+    const handleModalClose = () => {
+        setShowUpload(false);
+    };
+    const handleOpenUpload = () => {
+        setShowUpload(true);
+    };
+
 
     useEffect(() => {
         // re-display login modal if auth changed to no user logged in
@@ -19,6 +29,7 @@ const Navbar = () => {
                 setShowLogin(true);
             }
         };
+
         window.addEventListener('auth-changed', handleAuthChanged);
         return () => {
             // having it remove the event listener here stops the listener from ever working?
@@ -26,11 +37,35 @@ const Navbar = () => {
             //window.removeEventListener('auth-changed', handleAuthChanged);
         };
         // only want event listener to fire once on mount, disable eslint warning if it stops deployment
-    }, []);
+    }, [accountType]);
+
+    const handleAuthAction = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+
+        if (accountType === "User") {
+            try {
+                await authService.signOut();
+                setAccountType("null");
+                window.dispatchEvent(new Event('auth-changed'));
+            } catch (error) {
+                console.error('Sign out failed', error);
+            }
+            return;
+        }
+
+        // Guest or no account -> Sign In flow
+        setShowLogin(true);
+    };
+
+    const isSignedIn = accountType === "User";
+    const authLabel = isSignedIn ? "Sign Out" : "Sign In";
+
+    const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+        `nav-link px-3 rounded-pill ${isActive ? "active bg-primary text-white fw-semibold shadow-sm" : ""}`;
 
     return (
         <>
-            <nav className="navbar navbar-expand-lg navbar-light px-3">
+            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
                 <div className="container-fluid">
                     <span className="navbar-brand">
                         Resume Swiping App
@@ -43,41 +78,59 @@ const Navbar = () => {
                         aria-label="Toggle navigation"
                         onClick={() => setCollapsed(!collapsed)}
                     >
-                        <span className="navbar-toggler-icon"></span>
+                        <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
+                            <span className="navbar-toggler-icon"></span>
+                        </NotificationBadge>
                     </button>
-                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
-                        <ul className="navbar-nav ms-auto d-flex flex-lg-row flex-column gap-3">
-                            <li className="nav-item d-flex align-items-center">
-                                <NotificationBadge count={newFeedbackCount} label="New feedback" iconClassName="bi bi-envelope-fill"/>
-                            </li>
+                    <div className={`collapse navbar-collapse${collapsed ? '' : ' show pt-3'}`} id="navbarNav">
+                        <ul className="navbar-nav nav nav-pills ms-auto d-flex flex-lg-row flex-column gap-3">
                             <li className="nav-item">
-                                <Link className="nav-link" to="/">Home</Link>
+                                <NavLink className={navLinkClass} to="/" end>
+                                    Judge Resumes
+                                </NavLink>
                             </li>
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/account">Account</Link>
-                            </li>
-                            <li className="nav-item"> 
-                                <Link className="nav-link" to="/resumes">Resumes</Link>
-                            </li>
-                            <li className="nav-item">
-                                <Link className="nav-link" to="/Upload">Upload</Link>
-                            </li>
+                            {isSignedIn && (
+                                <>
+                                    <li className="nav-item">
+                                        <NotificationBadge count={newFeedbackCount} label="New feedback on resumes">
+                                            <NavLink className={navLinkClass} to="/resumes" end>
+                                                My Resumes
+                                            </NavLink>
+                                        </NotificationBadge>
+                                    </li>
+                                    <li className="nav-item">
+                                        <NavLink className={navLinkClass} to="/account" end>
+                                            My Account
+                                        </NavLink>
+                                    </li>
+                                    <li className="nav-item">
+                                        <a
+                                            className="nav-link px-3 rounded-pill"
+                                            href="#"
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                handleOpenUpload();
+                                            }}
+                                        >
+                                            Upload Resume
+                                        </a>
+                                    </li>
+                                </>
+                            )}
                             <li className="nav-item">
                                 <a
-                                    className="nav-link"
+                                    className="nav-link px-3 rounded-pill"
                                     href="#"
-                                    onClick={e => {
-                                        e.preventDefault();
-                                        setShowLogin(true);
-                                    }}
+                                    onClick={handleAuthAction}
                                 >
-                                    Login
+                                    {authLabel}
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </div>
             </nav>
+            <UploadModal isOpen={showUpload} onClose={handleModalClose} />
             <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
         </>
     );
