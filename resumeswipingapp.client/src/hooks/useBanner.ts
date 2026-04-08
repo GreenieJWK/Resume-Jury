@@ -32,6 +32,7 @@ export function useBanner() {
     // The component mounts
     // The window regains focus
     // The page becomes visible again (e.g. after switching tabs)
+    // The user's auth changes
     // Every 30 seconds while the component is mounted
     useEffect(() => {
         const refreshOnVisibility = () => {
@@ -51,11 +52,18 @@ export function useBanner() {
             void getFeedbackCount();
         }, 30000);
 
+        const handleAuthChanged = () => {
+            void getFeedbackCount();
+        };
+
+        window.addEventListener('auth-changed', handleAuthChanged);
+        
         return () => {
             window.clearTimeout(initialRefreshId);
             window.removeEventListener('focus', getFeedbackCount);
             document.removeEventListener('visibilitychange', refreshOnVisibility);
             window.clearInterval(intervalId);
+            window.removeEventListener('auth-changed', handleAuthChanged);
         };
     }, [getFeedbackCount])
 
