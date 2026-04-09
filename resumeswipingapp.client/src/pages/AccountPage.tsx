@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import authService from '../services/AuthService';
 import FeedbackService from '../services/FeedbackService';
 import { apiFetch } from '../utils/api';
@@ -20,7 +21,8 @@ const AccountView = () => {
     const [resetMessage, setResetMessage] = useState('');
     const [error, setError] = useState('');
     //const { selectedNocCode, setSelectedNocCode } = useSelectedNocCode();
-    const { /*accountType,*/ setAccountType } = useAccountType();
+    const { accountType, setAccountType } = useAccountType();
+    const navigate = useNavigate();
 
     useEffect(() => {
         const loadUser = async () => {
@@ -53,6 +55,9 @@ const AccountView = () => {
                 setUser(null);
             } finally {
                 setIsLoading(false);
+                if (accountType != "User") {
+                    navigate('/'); // navigate to JudgeView
+                }
             }
         };
 

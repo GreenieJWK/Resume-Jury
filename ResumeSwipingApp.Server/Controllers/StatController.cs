@@ -227,6 +227,7 @@ namespace ResumeSwipingApp.Server.Controllers
             var resumes = _dbContext.Resumes
                 .Where(r => r.UserId.Equals(userId))
                 .Include(r => r.Noc)
+                .OrderByDescending(r => r.UploadedAt)
                 .ToList();
 
             if(resumes == null)

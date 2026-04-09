@@ -145,7 +145,7 @@ namespace ResumeSwipingApp.Server.Controllers
         {
             //int result = 0;
             Guid? userId = userService.FindUser(User);
-            if (userId != null)
+            if (userId != null || userId != Guid.Empty)
             {
                 User user = _dbContext.Users.First(u => u.Id == userId);
                 var usersResumes = _dbContext.Resumes.Where(r => r.UserId == userId).ToListAsync().Result;

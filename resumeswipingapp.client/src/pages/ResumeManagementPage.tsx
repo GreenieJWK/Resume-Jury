@@ -4,10 +4,14 @@ import ResumeDetail from "../components/ResumeDetail";
 import type ResumeStats from "../types/resume-stats";
 import ResumeManagementService from "../services/ResumeManagementService";
 import AuthService from "../services/AuthService";
+import { useAccountType } from '../contexts/AccountTypeContext';
+import { useNavigate } from 'react-router-dom';
 
 const ResumeManagementPage: React.FC = () => {
     const [resumes, setResumes] = useState<ResumeStats[]>([]);
     const [loading, setLoading] = useState(true);
+    const { accountType } = useAccountType();
+    const navigate = useNavigate();
 
     // If leaving the page after the resume details have been loaded, we update the feedback viewing timestamp.
     useEffect(() => {
@@ -32,6 +36,9 @@ const ResumeManagementPage: React.FC = () => {
                 setResumes([]);
             } finally {
                 setLoading(false);
+                if (accountType != "User") {
+                    navigate('/'); // navigate to JudgeView
+                }
             }
         };
         fetchResumes();
@@ -39,6 +46,15 @@ const ResumeManagementPage: React.FC = () => {
         // Use dummy data instead
         //setResumes(dummyResumes);
         setLoading(false);
+
+        // reload resumes on auth change
+        const handleAuthChanged = () => {
+            fetchResumes();
+        };
+        window.addEventListener('auth-changed', handleAuthChanged);
+        return () => {
+            window.removeEventListener('auth-changed', handleAuthChanged);
+        };
 
     }, []);
 

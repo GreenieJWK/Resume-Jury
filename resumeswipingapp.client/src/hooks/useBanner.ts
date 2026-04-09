@@ -1,36 +1,24 @@
-import { useCallback, useState, useEffect } from 'react';
-import FeedbackService from '../services/FeedbackService';
+import {useCallback, useState, useEffect } from 'react'
+import FeedbackService from '../services/FeedbackService'
 import { useLocation } from 'react-router-dom';
+import { useAccountType } from '../contexts/AccountTypeContext';
 
-export function useBanner(accountType: string) {
-    const [newFeedbackCount, setNewFeedbackCount] = useState<number>(0);
-
-    // Reset when auth state changes (user signs out).
-    // This keeps counts from leaking between sessions.
-    useEffect(() => {
-        const handleAuthChanged = () => {
-            setNewFeedbackCount(0);
-        };
-
-        window.addEventListener('auth-changed', handleAuthChanged);
-        return () => {
-            window.removeEventListener('auth-changed', handleAuthChanged);
-        };
-    }, []);
+export function useBanner() {
+    const [newFeedbackCount, setNewFeedbackCount] = useState<number | null>(null)
+    const { accountType } = useAccountType();
 
     const getFeedbackCount = useCallback(async () => {
-        if (accountType !== "User") {
-            return;
+        if (accountType == "User") {
+            try {
+                const feedbackCount = await FeedbackService.NewFeedbackCount();
+                setNewFeedbackCount(feedbackCount);
+            }
+            catch (error) {
+                console.error("getFeedbackCount :" + error)
+            }
         }
-
-        try {
-            const feedbackCount = await FeedbackService.NewFeedbackCount();
-            setNewFeedbackCount(feedbackCount);
-        }
-        catch (error) {
-            console.error("getFeedbackCount :" + error);
-        }
-    }, [accountType]);
+        
+    }, [accountType])
 
     const location = useLocation();
 
@@ -41,19 +29,17 @@ export function useBanner(accountType: string) {
             if (location.pathname === '/resumes') {
                 setNewFeedbackCount(0);
             }
-        };
-    }, [location]);
+        }
+    }, [location, getFeedbackCount]);
 
+    
     // Refresh when:
     // The component mounts
     // The window regains focus
     // The page becomes visible again (e.g. after switching tabs)
+    // The user's auth changes
     // Every 30 seconds while the component is mounted
     useEffect(() => {
-        if (accountType !== "User") {
-            return;
-        }
-
         const refreshOnVisibility = () => {
             if (document.visibilityState === 'visible') {
                 void getFeedbackCount();
@@ -71,14 +57,20 @@ export function useBanner(accountType: string) {
             void getFeedbackCount();
         }, 30000);
 
+        const handleAuthChanged = () => {
+            void getFeedbackCount();
+        };
+
+        window.addEventListener('auth-changed', handleAuthChanged);
+        
         return () => {
             window.clearTimeout(initialRefreshId);
             window.removeEventListener('focus', getFeedbackCount);
             document.removeEventListener('visibilitychange', refreshOnVisibility);
             window.clearInterval(intervalId);
+            window.removeEventListener('auth-changed', handleAuthChanged);
         };
-    }, [accountType, getFeedbackCount]);
+    }, [getFeedbackCount])
 
-    // Return 0 when not a User
-    return accountType === 'User' ? newFeedbackCount : 0;
+    return newFeedbackCount
 }
