@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ResumeSwipingApp.Server.Services;
 
 namespace ResumeSwipingApp.Server.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class NocClassificationsController(NocClassificationSearchService nocSearchService) : ControllerBase
     {
         private readonly NocClassificationSearchService _nocSearchService = nocSearchService;
