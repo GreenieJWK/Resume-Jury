@@ -28,7 +28,7 @@ function GuestSignInButton({ onSuccess, onError }: GuestSignInButtonProps) {
             type="button"
             className="btn btn-outline-primary w-100"
             onClick={handleSuccess}>
-            Continue as guest
+            Continue as Guest
         </button>
     );
 }

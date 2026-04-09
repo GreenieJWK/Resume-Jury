@@ -227,7 +227,7 @@ const ResumeJudgeView = () => {
                     </div>
                 ) : (
                     <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
-                        <p className="mb-0">Please sign in or continue as guest to review resumes.</p>
+                        <p className="mb-0">Please sign in or continue as Guest to review resumes.</p>
                     </div>
                 )}
             </div>
