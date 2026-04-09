@@ -46,7 +46,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                         Sign in to have your own resumes rated.
                     </p>
                     <p className="text-muted">
-                        Continue as guest if you only want to review and judge resumes.
+                        Continue as Guest if you only want to review and judge resumes.
                     </p>
                 </div>
             </div>
