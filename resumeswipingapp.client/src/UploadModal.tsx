@@ -13,6 +13,7 @@ interface UploadModalProps {
 }
 
 const formatFileSize = (bytes: number) => `${bytes.toLocaleString()} bytes`;
+const MAX_FILE_SIZE = 1000000; // 1,000,000 bytes
 
 const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComplete }) => {
     const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -72,6 +73,24 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
 
         const resume = files[0];
 
+        // size check: only accept files up to MAX_FILE_SIZE bytes
+        if (resume.size > MAX_FILE_SIZE) {
+            // if there was a previous preview URL revoke it
+            if (resumeURL) {
+                URL.revokeObjectURL(resumeURL);
+            }
+
+            setResumeFile(null);
+            setResumeURL(null);
+            setUploadedResume(null);
+            setUploadState('error');
+            setUploadMessage(`File too large. Maximum allowed is ${formatFileSize(MAX_FILE_SIZE)}.`);
+            setDetailsMessage('');
+            // reset file input so user can re-select same file if desired
+            setFileInputKey((currentKey) => currentKey + 1);
+            return;
+        }
+
         if (resumeURL) {
             URL.revokeObjectURL(resumeURL);
         }
@@ -88,6 +107,13 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
         if (resumeFile == null) {
             setUploadState('error');
             setUploadMessage('Please select a file first.');
+            return;
+        }
+
+        // final size check before uploading
+        if (resumeFile.size > MAX_FILE_SIZE) {
+            setUploadState('error');
+            setUploadMessage(`File too large. Maximum allowed is ${formatFileSize(MAX_FILE_SIZE)}.`);
             return;
         }
 
