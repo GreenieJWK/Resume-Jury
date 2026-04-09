@@ -187,7 +187,7 @@ const ResumeJudgeView = () => {
                             <div className="position-absolute bottom-0 start-0 end-0 z-3 d-flex justify-content-center align-items-end gap-3 pb-3 pe-none">
                                 <button
                                     id="pass"
-                                    className="btn btn-success d-inline-flex align-items-center pe-auto"
+                                    className="btn btn-lg btn-success d-inline-flex align-items-center pe-auto"
                                     onClick={() => void handleJudge(true)}
                                     disabled={isBusy}
                                 >
@@ -196,7 +196,7 @@ const ResumeJudgeView = () => {
                                 </button>
                                 <button
                                     id="toss"
-                                    className="btn btn-danger d-inline-flex align-items-center pe-auto"
+                                    className="btn btn-lg btn-danger d-inline-flex align-items-center pe-auto"
                                     onClick={() => void handleJudge(false)}
                                     disabled={isBusy}
                                 >
