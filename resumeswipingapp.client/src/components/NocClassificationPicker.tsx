@@ -21,11 +21,11 @@ const NocClassificationPicker = ({
     const [keywords, setKeywords] = useState('');
     const [results, setResults] = useState<NocClassificationSearchResultDto[]>([]);
     const [selectedIndex, setSelectedIndex] = useState<number>(-1);
-    const [selected, setSelected] = useState<NocClassificationSearchResultDto | null>(initialSelectedNoc);
+    //const [selected, setSelected] = useState<NocClassificationSearchResultDto | null>(initialSelectedNoc);
     const [isSearching, setIsSearching] = useState(false);
 
     useEffect(() => {
-        setSelected(initialSelectedNoc);
+        //setSelected(initialSelectedNoc);
 
         // Keep visual highlight in sync with parent state.
         if (!initialSelectedNoc) {
@@ -43,7 +43,7 @@ const NocClassificationPicker = ({
         }
 
         const picked = results[selectedIndex];
-        setSelected(picked);
+        //setSelected(picked);
         onSelectedNocCodeChange?.(picked.code);
         onSelectedNocChange?.(picked);
     }, [selectedIndex, results, onSelectedNocCodeChange, onSelectedNocChange]);
@@ -72,7 +72,7 @@ const NocClassificationPicker = ({
     };
 
     const handleClear = () => {
-        setSelected(null);
+        //setSelected(null);
         setSelectedIndex(-1);
         onSelectedNocCodeChange?.(null);
         onSelectedNocChange?.(null);
