@@ -1,19 +1,24 @@
 import {useCallback, useState, useEffect } from 'react'
 import FeedbackService from '../services/FeedbackService'
 import { useLocation } from 'react-router-dom';
+import { useAccountType } from '../contexts/AccountTypeContext';
 
 export function useBanner() {
     const [newFeedbackCount, setNewFeedbackCount] = useState<number | null>(null)
+    const { accountType } = useAccountType();
 
     const getFeedbackCount = useCallback(async () => {
-        try {
-            const feedbackCount = await FeedbackService.NewFeedbackCount();
-            setNewFeedbackCount(feedbackCount);
+        if (accountType == "User") {
+            try {
+                const feedbackCount = await FeedbackService.NewFeedbackCount();
+                setNewFeedbackCount(feedbackCount);
+            }
+            catch (error) {
+                console.error("getFeedbackCount :" + error)
+            }
         }
-        catch (error) {
-            console.error("getFeedbackCount :" + error)
-        }
-    }, [])
+        
+    }, [accountType])
 
     const location = useLocation();
 
