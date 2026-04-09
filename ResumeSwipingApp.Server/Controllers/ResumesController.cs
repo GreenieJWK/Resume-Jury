@@ -34,6 +34,11 @@ namespace ResumeSwipingApp.Server.Controllers
                 return BadRequest("A file is required.");
             }
 
+            if(file.Length > 1000000)
+            {
+                return BadRequest("File too big");
+            }
+
             //UNCOMMENT TO CREATE NEW USER IN DB
             //var user = new User { Id = Guid.Empty};
             //_dbContext.Users.Add(user);
@@ -206,6 +211,13 @@ namespace ResumeSwipingApp.Server.Controllers
                 return NotFound();
             }
 
+            if(request.FriendlyName != null)
+            {
+                if(request.FriendlyName.Length > 100)
+                {
+                    return BadRequest("Note too long");
+                }
+            }
             resume.FriendlyName = request.FriendlyName ?? string.Empty;
             await _dbContext.SaveChangesAsync(cancellationToken);
 

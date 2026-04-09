@@ -4,10 +4,14 @@ import ResumeDetail from "../components/ResumeDetail";
 import type ResumeStats from "../types/resume-stats";
 import ResumeManagementService from "../services/ResumeManagementService";
 import AuthService from "../services/AuthService";
+import { useAccountType } from '../contexts/AccountTypeContext';
+import { useNavigate } from 'react-router-dom';
 
 const ResumeManagementPage: React.FC = () => {
     const [resumes, setResumes] = useState<ResumeStats[]>([]);
     const [loading, setLoading] = useState(true);
+    const { accountType } = useAccountType();
+    const navigate = useNavigate();
 
     // If leaving the page after the resume details have been loaded, we update the feedback viewing timestamp.
     useEffect(() => {
@@ -33,6 +37,9 @@ const ResumeManagementPage: React.FC = () => {
             } finally {
 
                 setLoading(false);
+                if (accountType != "User") {
+                    navigate('/'); // navigate to JudgeView
+                }
             }
         };
         fetchResumes();
