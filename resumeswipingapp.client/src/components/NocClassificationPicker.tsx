@@ -139,10 +139,10 @@ const NocClassificationPicker = ({
                 </button>
             </div>
 
-            <div>
-                <span className="fw-semibold">Selected: </span>
-                <span>{selected ? `${selected.title}` : 'None'}</span>
-            </div>
+            {/*<div>*/}
+            {/*    <span className="fw-semibold">Selected: </span>*/}
+            {/*    <span>{selected ? `${selected.title}` : 'None'}</span>*/}
+            {/*</div>*/}
         </div>
     );
 };
