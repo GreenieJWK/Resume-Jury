@@ -171,12 +171,12 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
                     <strong>Uploaded At:</strong>{" "}
                     <time dateTime={uploadedAt}>{uploadedAtDisplay}</time>
                 </div>
-                <div><strong>Likes Percentage:</strong> {totalView > 0 ? ((totalLikes / totalView) * 100).toFixed(0) : "0"}%</div>
+                <div><strong>Likes Percentage:</strong> {totalView > 0 ? ((totalLikes / totalView) * 100).toFixed(2) : "0"}%</div>
                 <div><strong>Total Likes:</strong> {totalLikes}</div>
                 <div><strong>Total Dislikes:</strong> {totalDislikes}</div>
                 <div><strong>Total Views:</strong> {totalView}</div>
                 <div><strong>Average Viewing Seconds:</strong> {averageViewingSeconds}</div>
-                <div><strong>Average Percentage Read:</strong> {averageViewingDistance}%</div>
+                <div><strong>Average Percentage Read:</strong> {averageViewingDistance.toFixed(2)}%</div>
 
                 <div className="d-flex align-items-center gap-2 my-2">
                     <strong className="flex-shrink-0">Occupation:</strong>
