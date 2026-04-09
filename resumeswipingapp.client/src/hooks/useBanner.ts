@@ -25,7 +25,7 @@ export function useBanner() {
     // With return, we will be checking if user is leaving the resumes page. If so, we can clear the badge.
     useEffect(() => {
         return () => {
-            console.log('Location changed!', location.pathname);
+            //console.log('Location changed!', location.pathname);
             if (location.pathname === '/resumes') {
                 setNewFeedbackCount(0);
             }
