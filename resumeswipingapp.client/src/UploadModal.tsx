@@ -179,7 +179,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
         const normalizedName = friendlyNameInput.slice(0, 100);
 
         if (!uploadedResume) {
-            setDetailsMessage('Details queued. They will be applied after upload.');
+            setDetailsMessage('Details saved.');
             return;
         }
 
@@ -249,7 +249,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
             onClose={handleClose}
             disableClose={isUploading}
             title="Upload Resume"
-            subtitle="Choose a PDF to preview it before uploading (size limit 1,000,000 bytes). You can edit the targetting occupation and note afterward."
+            subtitle="Please redact personal information before uploading — the preview below is exactly what other users will see. Choose a PDF to preview it before uploading (size limit 1,000,000 bytes). You can edit the targeting occupation and note afterward."
         >
             <div className="container-fluid">
                 <div className="row g-4">
