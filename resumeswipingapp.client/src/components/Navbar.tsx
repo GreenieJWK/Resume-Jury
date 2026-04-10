@@ -68,9 +68,18 @@ const Navbar = () => {
         <>
             <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
                 <div className="container-fluid">
-                    <span className="navbar-brand mb-0">
-                        Resume Swiping App
-                    </span>
+                    <a className="navbar-brand mb-0 d-flex align-items-center" href="/">
+                        <img
+                            src="/logo.svg"
+                            alt="Resume Jury"
+                            width={40}
+                            height={40}
+                            style={{ display: 'inline-block' }}
+                        />
+                        {/* Text visible if screen is md or larger */}
+                        <span className="ms-2 d-none d-md-inline fw-semibold">Resume Jury</span>
+                        <span className="visually-hidden">Resume Jury</span>
+                    </a>
 
                     <button
                         className="navbar-toggler"
