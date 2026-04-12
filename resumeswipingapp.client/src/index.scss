@@ -1,10 +1,24 @@
 @use "bootstrap" with (
-  $primary: #198754,
-  $secondary: #6c757d,
-  $success: #157347,
-  $info: #0dcaf0,
-  $warning: #ffc107,
-  $danger: #dc3545,
-  $light: #f8f9fa,
-  $dark: #212529
+  $primary: #B1CC33,
+  $secondary: #6C757D,
+  $success: #9FCB2D,
+  $info: #5BC0DE,
+  $warning: #F0AD4E,
+  $danger: #D22F27,
+  $light: #F5F5F5,
+  $dark: #2B2B2B
 );
+
+:root {
+  --nav-logo-scale: 1.6;
+}
+
+.navbar-brand .nav-logo {
+  width: 40px;
+  height: 30px;
+  display: inline-block;
+  transform-origin: center;
+  transform: scale(var(--nav-logo-scale));
+  will-change: transform;
+  overflow: visible;
+}
