@@ -212,7 +212,7 @@ const ResumeJudgeView = () => {
                         <p>Loading resume...</p>
                     </div>
                 ) : isQueueEmpty ? (
-                    <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
+                    <div className="text-center py-5 bg-warning-subtle d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
                         <h5 className="mb-2">No resumes to review</h5>
                         <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
                         <button
@@ -226,7 +226,7 @@ const ResumeJudgeView = () => {
                         </button>
                     </div>
                 ) : (
-                    <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
+                    <div className="text-center py-5 bg-warning-subtle d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
                         <p className="mb-0">Please sign in or continue as Guest to review resumes.</p>
                     </div>
                 )}
