@@ -109,7 +109,7 @@ function FileManagement() {
                     </button>
                     <button
                         type="button"
-                        className="btn btn-success"
+                        className="btn btn-info"
                         onClick={onUploadSingle}
                         disabled={!selectedFile || isBusy}
                     >
@@ -132,7 +132,7 @@ function FileManagement() {
                     </button>
                     <button
                         type="button"
-                        className="btn btn-outline-success"
+                        className="btn btn-outline-info"
                         onClick={onUploadMultiple}
                         disabled={selectedMultiFiles.length === 0 || isBusy}
                     >

@@ -157,7 +157,7 @@ const ResumeDetail: React.FC<ResumeDetailProps> = ({
 
     return (
         // If hasNewFeedback is true, add a blue border to indicate new feedback is available border border-info border-5
-        <div className={"card h-100 " + (hasNewFeedback ? "border border-info border-5" : "")}>
+        <div className={"card h-100 " + (hasNewFeedback ? "border border-primary border-5" : "")}>
             <div className="card-body">
                 <div className="d-flex align-items-center gap-2">
                     <strong className="flex-shrink-0">File Name:</strong>

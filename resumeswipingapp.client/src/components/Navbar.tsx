@@ -66,7 +66,7 @@ const Navbar = () => {
 
     return (
         <>
-            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
+            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary border border-primary-subtle shadow-sm px-3 py-3 border-bottom">
                 <div className="container-fluid">
                     <a className="navbar-brand mb-0 d-flex align-items-center" href="/">
                         <img
