@@ -72,12 +72,11 @@ const Navbar = () => {
                         <img
                             src="/logo.svg"
                             alt="Resume Jury"
-                            width={40}
-                            height={40}
-                            style={{ display: 'inline-block' }}
+                            className="nav-logo"
                         />
-                        {/* Text visible if screen is md or larger */}
-                        <span className="ms-2 d-none d-md-inline fw-semibold">Resume Jury</span>
+                        <span className="ms-2 fw-semibold" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+                            Resume Jury
+                        </span>
                         <span className="visually-hidden">Resume Jury</span>
                     </a>
 
@@ -95,7 +94,7 @@ const Navbar = () => {
                     </button>
 
                     <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
-                        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2">
+                        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 mt-4 mt-lg-0">
                             <li className="nav-item d-flex align-items-center">
                                 <NavLink className={navLinkClass} to="/" end>
                                     Judge Resumes

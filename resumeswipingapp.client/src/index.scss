@@ -1,12 +1,25 @@
+@use "bootstrap" with (
+  $primary: #198754, // main green, alr used for a bunch of buttons and navbar location. notified resume border switched to this
+  $secondary: #6c757d, // alr for no occupation filter, clear + cancel buttons, rejudge button
+  $success: #157347, // alr being used for the nice button and upload button
+  $info: #0048cc, // now used for upload/multi-upload buttons on My Resumes
+  $warning: #7CB49C, // nothing used prior - now lighter green, used for resume background on JudgeView
+  $danger: #dc3545, // alr being used for red buttons, also now notification badge
+  $light: #f8f9fa, // alr being used for filter button and zooms
+  $dark: #075331, // nothin used prior - changed to darker green, just for the "browse files" button on upload modal
+  $body-tertiary-bg: #b1e0cb // navbar background, noc filter + zoom backgrounds, upload modal headers
+);
 
-  $primary: #198754; // main green, alr used for a bunch of buttons and navbar location. notified resume border switched to this
-  $secondary: #6c757d; // alr for no occupation filter, clear + cancel buttons, rejudge button
-  $success: #157347; // alr being used for the nice button and upload button
-  $info: #0048cc; // now used for upload/multi-upload buttons on My Resumes
-  $warning: #7CB49C; // nothing used prior - now lighter green, used for resume background on JudgeView
-  $danger: #dc3545; // alr being used for red buttons, also now notification badge
-  $light: #f8f9fa; // alr being used for filter button and zooms
-  $dark: #075331; // nothin used prior - changed to darker green, just for the "browse files" button on upload modal
-  $body-tertiary-bg: #b1e0cb; // navbar background, noc filter + zoom backgrounds, upload modal headers
+:root {
+  --nav-logo-scale: 1.6;
+}
 
-@import "bootstrap/scss/bootstrap"; 
+.navbar-brand .nav-logo {
+  width: 40px;
+  height: 30px;
+  display: inline-block;
+  transform-origin: center;
+  transform: scale(var(--nav-logo-scale));
+  will-change: transform;
+  overflow: visible;
+}
