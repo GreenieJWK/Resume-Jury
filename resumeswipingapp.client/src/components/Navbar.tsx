@@ -66,11 +66,19 @@ const Navbar = () => {
 
     return (
         <>
-            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary px-3 py-3 border-bottom">
+            <nav className="navbar navbar-expand-lg navbar-light bg-body-tertiary border border-primary-subtle shadow-sm px-3 py-3 border-bottom">
                 <div className="container-fluid">
-                    <span className="navbar-brand mb-0">
-                        Resume Swiping App
-                    </span>
+                    <a className="navbar-brand mb-0 d-flex align-items-center" href="/">
+                        <img
+                            src="/logo.svg"
+                            alt="Resume Jury"
+                            className="nav-logo"
+                        />
+                        <span className="ms-2 fw-semibold" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+                            Resume Jury
+                        </span>
+                        <span className="visually-hidden">Resume Jury</span>
+                    </a>
 
                     <button
                         className="navbar-toggler"
@@ -86,7 +94,7 @@ const Navbar = () => {
                     </button>
 
                     <div className={`collapse navbar-collapse${collapsed ? '' : ' show'}`} id="navbarNav">
-                        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2">
+                        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 mt-4 mt-lg-0">
                             <li className="nav-item d-flex align-items-center">
                                 <NavLink className={navLinkClass} to="/" end>
                                     Judge Resumes

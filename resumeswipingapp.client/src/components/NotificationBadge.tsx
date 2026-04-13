@@ -15,7 +15,7 @@ const NotificationBadge = ({
     hideZero = true,
     children,
     containerClassName = 'position-relative d-inline-flex align-items-center',
-    badgeClassName = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-info-emphasis border border-2 border-body shadow-sm fw-semibold'
+    badgeClassName = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger text-light border border-danger border-2 border-body shadow-sm fw-semibold'
 }: NotificationBadgeProps) => {
     const safeCount = count ?? 0;
     const shouldShowBadge = count !== null && (!hideZero || safeCount > 0);

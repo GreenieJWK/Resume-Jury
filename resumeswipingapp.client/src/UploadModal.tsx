@@ -179,7 +179,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
         const normalizedName = friendlyNameInput.slice(0, 100);
 
         if (!uploadedResume) {
-            setDetailsMessage('Details queued. They will be applied after upload.');
+            setDetailsMessage('Details saved.');
             return;
         }
 
@@ -249,7 +249,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
             onClose={handleClose}
             disableClose={isUploading}
             title="Upload Resume"
-            subtitle="Choose a PDF to preview it before uploading (size limit 1,000,000 bytes). You can edit the targetting occupation and note afterward."
+            subtitle="Please redact personal information before uploading — the preview below is exactly what other users will see. Choose a PDF to preview it before uploading (size limit 1,000,000 bytes). You can edit the targeting occupation and note afterward."
         >
             <div className="container-fluid">
                 <div className="row g-4">
@@ -261,7 +261,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
                                 </div>
 
                                 <div className="d-flex flex-column align-items-md-end gap-2">
-                                    <label className="btn btn-outline-primary mb-0">
+                                    <label className="btn btn-outline-dark mb-0">
                                         Browse files
                                         <input
                                             key={fileInputKey}
@@ -336,7 +336,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose, onUploadComp
                                 </div>
 
                                 {detailsMessage && (
-                                    <div className="alert alert-secondary mb-0 py-2" role="alert">
+                                    <div className="alert alert-primary mb-0 py-2" role="alert">
                                         {detailsMessage}
                                     </div>
                                 )}

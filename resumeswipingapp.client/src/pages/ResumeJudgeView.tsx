@@ -120,7 +120,7 @@ const ResumeJudgeView = () => {
         <div className="d-flex flex-column flex-grow-1 m-3" style={{ minHeight: 0 }}>
             <div className="position-relative border rounded shadow-sm overflow-hidden d-flex flex-column flex-grow-1" style={{ minHeight: 0 }}>
                 <div className="position-absolute top-0 start-0 end-0 z-3 d-flex justify-content-between align-items-start gap-2 p-2 m-2 pe-none">
-                    <div className="d-flex align-items-center flex-wrap gap-2 pe-auto bg-body-tertiary border rounded shadow-sm p-2">
+                    <div className="d-flex align-items-center flex-wrap gap-2 pe-auto bg-body-tertiary border border-primary-subtle rounded shadow-sm p-2">
                         <button
                             type="button"
                             className="btn btn-sm btn-light border"
@@ -134,16 +134,16 @@ const ResumeJudgeView = () => {
                         </button>
 
                         {selectedNocDisplay ? (
-                            <span className="badge bg-body-secondary-subtle text-body-secondary border fw-normal">
+                            <span className="badge bg-light text-body-secondary border fw-normal">
                                 {selectedNocDisplay}
                             </span>
                         ) : (
-                            <span className="badge text-bg-secondary">No Occupation filter</span>
+                            <span className="badge text-bg-light">No Occupation filter</span>
                         )}
                     </div>
 
                     {resumeUrl && (
-                        <div className="d-flex justify-content-end align-items-center gap-2 pe-auto bg-body-tertiary border rounded shadow-sm p-2">
+                        <div className="d-flex justify-content-end align-items-center gap-2 pe-auto bg-body-tertiary border border-primary-subtle rounded shadow-sm p-2">
                             <button className="btn btn-sm btn-light border" onClick={zoomOut}>-</button>
                             <span className="small">{Math.round(zoom * 100)}%</span>
                             <button className="btn btn-sm btn-light border" onClick={zoomIn}>+</button>
@@ -156,7 +156,7 @@ const ResumeJudgeView = () => {
                     <div className="d-flex flex-column flex-grow-1" style={{ minHeight: 0 }}>
                         <div
                             id="pdfViewer"
-                            className="overflow-auto w-100 flex-grow-1 bg-body-tertiary p-3"
+                            className="overflow-auto w-100 flex-grow-1 bg-warning-subtle p-3 bg-gradient"
                             onScroll={scrollUpdate}
                             style={{ minHeight: 0 }}
                         >
@@ -212,7 +212,7 @@ const ResumeJudgeView = () => {
                         <p>Loading resume...</p>
                     </div>
                 ) : isQueueEmpty ? (
-                    <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
+                    <div className="text-center py-5 bg-warning-subtle d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
                         <h5 className="mb-2">No resumes to review</h5>
                         <p className="mb-3">Once someone uploads resumes, they will appear here automatically.</p>
                         <button
@@ -226,7 +226,7 @@ const ResumeJudgeView = () => {
                         </button>
                     </div>
                 ) : (
-                    <div className="text-center py-5 bg-body-tertiary d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
+                    <div className="text-center py-5 bg-warning-subtle d-flex flex-column justify-content-center align-items-center flex-grow-1" style={{ minHeight: 0 }}>
                         <p className="mb-0">Please sign in or continue as Guest to review resumes.</p>
                     </div>
                 )}

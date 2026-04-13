@@ -37,7 +37,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     return (
         <Modal isOpen={isOpen} onClose={onClose} disableClose={hideCloseButton}>
             <div className="mb-3">
-                <h1 className="h4 text-center">Welcome to Resume Swiping App</h1>
+                <h1 className="h4 text-center">Welcome to Resume Jury</h1>
                 <div className="text-center small my-4">
                     <p className="text-muted">
                         Help people improve their resumes by rating them as good or bad.
