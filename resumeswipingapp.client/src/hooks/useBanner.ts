@@ -6,12 +6,14 @@ import { useAccountType } from '../contexts/AccountTypeContext';
 export function useBanner() {
     const [newFeedbackCount, setNewFeedbackCount] = useState<number | null>(null)
     const { accountType } = useAccountType();
+    const [dummyState, setDummyState] = useState<number>(0);
 
     const getFeedbackCount = useCallback(async () => {
         if (accountType == "User") {
             try {
-                const feedbackCount = await FeedbackService.NewFeedbackCount();
-                setNewFeedbackCount(feedbackCount);
+                //const feedbackCount = await FeedbackService.NewFeedbackCount();
+                //setNewFeedbackCount(feedbackCount);
+                setDummyState(Date.now())
             }
             catch (error) {
                 console.error("getFeedbackCount :" + error)
@@ -19,6 +21,20 @@ export function useBanner() {
         }
         
     }, [accountType])
+
+    const getCount = () => {
+        return newFeedbackCount;
+    }
+
+    useEffect(() => {
+        const count = getCount();
+        if (count == null) {
+            setNewFeedbackCount(1);
+        } else {
+            setNewFeedbackCount(count + 1);
+        }
+    }, [dummyState])
+
 
     const location = useLocation();
 
@@ -55,7 +71,7 @@ export function useBanner() {
 
         const intervalId = window.setInterval(() => {
             void getFeedbackCount();
-        }, 30000);
+        }, 1000);
 
         const handleAuthChanged = () => {
             void getFeedbackCount();
